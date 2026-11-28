@@ -97,6 +97,10 @@ pub fn get_flight_details(conn: &Connection, id: &str) -> Result<Option<FlightDe
         ) {
             if dist > 0.0 {
                 flight.distance_flown_nm = dist;
+                let _ = conn.execute(
+                    "UPDATE flights SET distance_flown_nm = ?1 WHERE id = ?2",
+                    params![dist, &flight.id],
+                );
             }
         }
     }

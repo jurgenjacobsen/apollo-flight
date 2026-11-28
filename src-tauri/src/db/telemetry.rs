@@ -47,8 +47,7 @@ fn rdp_simplify_indices(
     let mut max_dist = 0.0;
     let mut max_idx = start_idx;
 
-    for i in (start_idx + 1)..end_idx {
-        let p = &points[i];
+    for (i, p) in points.iter().enumerate().take(end_idx).skip(start_idx + 1) {
         let d = perpendicular_distance_nm(
             p.latitude,
             p.longitude,

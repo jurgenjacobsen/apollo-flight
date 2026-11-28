@@ -276,10 +276,7 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
-                if window.label() == "touchdown-overlay" {
-                    api.prevent_close();
-                    let _ = window.hide();
-                } else if CLOSE_TO_TRAY.load(Ordering::SeqCst) {
+                if window.label() == "touchdown-overlay" || CLOSE_TO_TRAY.load(Ordering::SeqCst) {
                     api.prevent_close();
                     let _ = window.hide();
                 }

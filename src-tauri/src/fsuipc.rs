@@ -329,7 +329,7 @@ pub mod win {
             0.0
         };
         let wind_dir_deg = (((raw_wind_dir as f64 * 360.0 / 65536.0 + 360.0) % 360.0) * 10.0).round() / 10.0;
-        let angle_diff_rad = ((wind_dir_deg - heading_deg) as f64).to_radians();
+        let angle_diff_rad = (wind_dir_deg - heading_deg).to_radians();
         let headwind_component = (raw_wind_spd as f64 * angle_diff_rad.cos() * 10.0).round() / 10.0;
         let crosswind_component = (raw_wind_spd as f64 * angle_diff_rad.sin() * 10.0).round() / 10.0;
 
@@ -448,7 +448,7 @@ pub fn start_telemetry_provider_loop<P: FlightDataProvider + 'static>(
 
         while is_running.load(Ordering::SeqCst) {
             if !provider.is_connected() {
-                if let Err(_) = provider.connect() {
+                if provider.connect().is_err() {
                     IS_CONNECTED_TO_SIM.store(false, Ordering::SeqCst);
                     std::thread::sleep(Duration::from_millis(1500));
                     continue;
@@ -477,8 +477,10 @@ pub fn start_telemetry_provider_loop<P: FlightDataProvider + 'static>(
 
             // Handle dropped / disconnected
             IS_CONNECTED_TO_SIM.store(false, Ordering::SeqCst);
-            let mut disconnected_packet = TelemetryPacket::default();
-            disconnected_packet.sim_connected = false;
+            let disconnected_packet = TelemetryPacket {
+                sim_connected: false,
+                ..Default::default()
+            };
             let _ = app.emit("fsuipc-telemetry", &disconnected_packet);
             crate::efb::update_telemetry(&disconnected_packet);
             log::info!("Telemetry connection lost, waiting to reconnect...");
@@ -516,7 +518,7 @@ pub fn calculate_dynamic_sleep_ms(packet: &TelemetryPacket) -> u64 {
             500
         } else {
             // Below 1000 ft AGL: gradual interpolation from 500ms at 1000ft down to 20ms at 0ft
-            let agl_clamped = packet.altitude_agl.max(0.0).min(1000.0);
+            let agl_clamped = packet.altitude_agl.clamp(0.0, 1000.0);
             let factor = agl_clamped / 1000.0;
             let ms = 20.0 + factor * (500.0 - 20.0);
             ms.round() as u64
@@ -572,12 +574,14 @@ impl MockProvider {
         let mut packets = Vec::with_capacity(7);
 
         // 1. Parked at gate / ramp
-        let mut p1 = TelemetryPacket::default();
-        p1.aircraft_title = "Cessna 172 Skyhawk Mock".to_string();
-        p1.is_on_ground = true;
-        p1.is_engine_running = true;
-        p1.engine_combustion_mask = 1;
-        p1.all_engines_stopped = false;
+        let p1 = TelemetryPacket {
+            aircraft_title: "Cessna 172 Skyhawk Mock".to_string(),
+            is_on_ground: true,
+            is_engine_running: true,
+            engine_combustion_mask: 1,
+            all_engines_stopped: false,
+            ..Default::default()
+        };
         packets.push(p1);
 
         // 2. High-speed takeoff roll
@@ -642,12 +646,14 @@ impl MockProvider {
         let mut packets = Vec::with_capacity(4);
 
         // Approach 500ft
-        let mut p1 = TelemetryPacket::default();
-        p1.aircraft_title = "Synthetic Landing Test".to_string();
-        p1.is_on_ground = false;
-        p1.altitude_agl = 500.0;
-        p1.vertical_speed = -500.0;
-        p1.ground_speed = 70.0;
+        let p1 = TelemetryPacket {
+            aircraft_title: "Synthetic Landing Test".to_string(),
+            is_on_ground: false,
+            altitude_agl: 500.0,
+            vertical_speed: -500.0,
+            ground_speed: 70.0,
+            ..Default::default()
+        };
         packets.push(p1);
 
         // Short final 50ft
@@ -716,12 +722,12 @@ mod tests {
 
     #[test]
     fn test_dynamic_sleep_intervals() {
-        let mut pkt = TelemetryPacket::default();
-        pkt.is_on_ground = false;
-
-        // Above 10,000 ft MSL: 1000ms
-        pkt.altitude_msl = 35000.0;
-        pkt.altitude_agl = 33000.0;
+        let mut pkt = TelemetryPacket {
+            is_on_ground: false,
+            altitude_msl: 35000.0,
+            altitude_agl: 33000.0,
+            ..Default::default()
+        };
         assert_eq!(calculate_dynamic_sleep_ms(&pkt), 1000);
 
         // Airborne between 1,000 ft and 10,000 ft: 500ms
@@ -826,8 +832,10 @@ mod tests {
 
     #[test]
     fn test_mock_provider_from_json_str() {
-        let mut original = TelemetryPacket::default();
-        original.aircraft_title = "Golden Flight Replay".to_string();
+        let original = TelemetryPacket {
+            aircraft_title: "Golden Flight Replay".to_string(),
+            ..Default::default()
+        };
         let json = serde_json::to_string(&vec![original]).unwrap();
 
         let mut provider = MockProvider::from_json_str(&json).unwrap();

@@ -373,9 +373,9 @@ pub fn navigraph_calculate_airway_route(
 
     // Connect start node to nearby airway fixes (< 120 NM) if not already on an airway
     if adj[start_node].is_empty() {
-        for i in 0..node_coords.len() {
+        for (i, node) in node_coords.iter().enumerate() {
             if i != start_node && i != end_node {
-                let d = haversine_nm(start_coord.0, start_coord.1, node_coords[i].1, node_coords[i].2);
+                let d = haversine_nm(start_coord.0, start_coord.1, node.1, node.2);
                 if d <= 120.0 {
                     adj[start_node].push(GraphEdge {
                         target_idx: i,

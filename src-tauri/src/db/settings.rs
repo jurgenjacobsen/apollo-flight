@@ -27,10 +27,8 @@ pub fn get_all_user_settings(conn: &Connection) -> Result<std::collections::Hash
         Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
     })?;
     let mut map = std::collections::HashMap::new();
-    for row in rows {
-        if let Ok((k, v)) = row {
-            map.insert(k, v);
-        }
+    for (k, v) in rows.flatten() {
+        map.insert(k, v);
     }
     Ok(map)
 }

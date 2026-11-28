@@ -49,9 +49,9 @@ use crate::{db, get_app_data_dir, DbState};
                         let file_name = p.file_name().and_then(|s| s.to_str()).unwrap_or("").to_string();
                         let (size, modified) = std::fs::metadata(&p).map(|m| {
                             let sz = m.len();
-                            let mod_time = m.modified().ok().and_then(|t| {
+                            let mod_time = m.modified().ok().map(|t| {
                                 let dt: chrono::DateTime<chrono::Utc> = t.into();
-                                Some(dt.to_rfc3339())
+                                dt.to_rfc3339()
                             });
                             (sz, mod_time)
                         }).unwrap_or((0, None));

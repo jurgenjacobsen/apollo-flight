@@ -615,6 +615,7 @@ pub fn get_airports_count(conn: &Connection) -> Result<i64> {
 }
 
 fn seed_fallback_airports(conn: &Connection) -> Result<()> {
+    #[allow(clippy::type_complexity)]
     let seed_data: &[(&str, &str, f64, f64, i32, &str, &str, &str, &str, &str)] = &[
         // Europe - Hubs & International
         ("LOWI", "Innsbruck Kranebitten Airport", 47.2602, 11.3440, 1906, "AT", "Austria", "Innsbruck", "medium_airport", "EU"),
