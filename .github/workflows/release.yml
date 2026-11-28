@@ -83,6 +83,25 @@ jobs:
       - name: Install JavaScript dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Resolve Release Notes
+        id: release-notes
+        env:
+          TAG_NAME: ${{ inputs.tag || github.ref_name }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const tag = (process.env.TAG_NAME || "").replace(/^v/, "");
+            const entries = JSON.parse(fs.readFileSync("src/data/changelog.json", "utf8"));
+            const match = entries.find((e) => e.badge === tag && e.title);
+            const fallback = "Apollo Flight desktop release for Windows, macOS, and Linux.";
+            const body = match
+              ? `## ${match.title}\n\n${(match.description || "").replace(/^• /gm, "- ")}`
+              : fallback;
+            const delimiter = "__RELEASE_BODY_EOF__";
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `body<<${delimiter}\n${body}\n${delimiter}\n`);
+          '
+        shell: bash
+
       - name: Build Tauri Application & Draft Release
         uses: tauri-apps/tauri-action@v0
         env:
@@ -92,7 +111,7 @@ jobs:
         with:
           tagName: ${{ inputs.tag || github.ref_name }}
           releaseName: 'Apollo Flight ${{ inputs.tag || github.ref_name }}'
-          releaseBody: 'Apollo Flight desktop release for Windows, macOS, and Linux.'
+          releaseBody: ${{ steps.release-notes.outputs.body }}
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
