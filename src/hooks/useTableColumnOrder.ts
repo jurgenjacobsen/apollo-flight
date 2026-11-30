@@ -158,12 +158,7 @@ export function useTableColumnOrder(
     }, []);
 
     const hasCustomWidths = useMemo(() => {
-        return columns.some(
-            (col) =>
-                col.width !== undefined &&
-                col.defaultWidth !== undefined &&
-                col.width !== col.defaultWidth,
-        );
+        return columns.some((col) => col.width !== col.defaultWidth);
     }, [columns]);
 
     const toggleColumnVisibility = useCallback((id: string) => {

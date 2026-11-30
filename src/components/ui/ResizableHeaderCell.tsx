@@ -41,6 +41,20 @@ export const ResizableHeaderCell: React.FC<ResizableHeaderCellProps> = ({
             const startX = e.clientX;
             const startWidth = thRef.current.getBoundingClientRect().width;
 
+            // Lock sibling columns' current rendered widths so switching to table-layout: fixed
+            // or resizing this column does not cause other columns to jump or resize.
+            const row = thRef.current.parentElement;
+            if (row) {
+                const cells = Array.from(row.children) as HTMLElement[];
+                cells.forEach((cell, idx) => {
+                    const sibId = cell.getAttribute("data-column-id");
+                    const isLastCell = idx === cells.length - 1;
+                    if (sibId && sibId !== columnId && !cell.style.width && !isLastCell) {
+                        onResize(sibId, Math.round(cell.getBoundingClientRect().width));
+                    }
+                });
+            }
+
             // Prevent text selection during drag
             document.body.style.userSelect = "none";
             document.body.style.cursor = "col-resize";
@@ -85,6 +99,7 @@ export const ResizableHeaderCell: React.FC<ResizableHeaderCellProps> = ({
     return (
         <th
             ref={thRef}
+            data-column-id={columnId}
             style={cellStyle}
             onClick={onClick}
             className={`relative group/th select-none ${className}`}

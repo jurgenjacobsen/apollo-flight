@@ -86,7 +86,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
 
     const cellPadY = `${isCompact ? "py-1.5" : "py-3"} transition-[padding] duration-200 ease-out`;
 
-    const renderHeaderCell = (colId: string) => {
+    const renderHeaderCell = (colId: string, isLast: boolean) => {
         switch (colId) {
             case "leg":
                 return (
@@ -96,6 +96,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         width={getColumnWidth("leg")}
                         minWidth={44}
                         align="center"
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -110,6 +111,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         columnId="sector"
                         width={getColumnWidth("sector")}
                         minWidth={140}
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -124,6 +126,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         columnId="runways"
                         width={getColumnWidth("runways")}
                         minWidth={140}
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -138,6 +141,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         columnId="distance"
                         width={getColumnWidth("distance")}
                         minWidth={80}
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -152,6 +156,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         columnId="cruise"
                         width={getColumnWidth("cruise")}
                         minWidth={120}
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -166,6 +171,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         columnId="duration"
                         width={getColumnWidth("duration")}
                         minWidth={80}
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -181,6 +187,7 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                         width={getColumnWidth("details")}
                         minWidth={56}
                         align="center"
+                        isResizable={!isLast}
                         onResize={setColumnWidth}
                         onResetWidth={resetColumnWidth}
                         className="py-2.5 px-3 font-medium"
@@ -407,11 +414,16 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                 <div className="overflow-x-auto">
                     <table
                         className="w-full text-left border-collapse min-w-[680px]"
-                        style={{ tableLayout: hasCustomWidths ? "fixed" : "auto" }}
+                        style={{
+                            tableLayout: hasCustomWidths ? "fixed" : "auto",
+                            ...(hasCustomWidths ? { width: "max-content", minWidth: "100%" } : {}),
+                        }}
                     >
                         <thead>
                             <tr className="bg-neutral-100/70 dark:bg-[#0e0e0e] border-b border-neutral-200 dark:border-geist-hairline text-xs text-neutral-600 dark:text-neutral-400 select-none">
-                                {visibleColumnIds.map((colId) => renderHeaderCell(colId))}
+                                {visibleColumnIds.map((colId, idx) =>
+                                    renderHeaderCell(colId, idx === visibleColumnIds.length - 1),
+                                )}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-neutral-200 dark:divide-geist-hairline text-xs">
