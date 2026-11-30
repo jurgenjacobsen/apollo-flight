@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useFlightStore, safeInvoke } from "../../../store/flightStore";
-import { Button } from "../../ui";
+import { Button, Switch } from "../../ui";
 import { FolderOpen, Plus, Trash2 } from "lucide-react";
 
 interface DocumentationTabProps {
@@ -32,30 +32,14 @@ export const DocumentationTab: React.FC<DocumentationTabProps> = ({ notifySaved 
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <button
-                            type="button"
-                            role="switch"
-                            aria-checked={docLiveUpdate}
-                            onClick={async () => {
-                                await setDocLiveUpdate(!docLiveUpdate);
+                        <Switch
+                            checked={docLiveUpdate}
+                            onChange={async (checked) => {
+                                await setDocLiveUpdate(checked);
                                 notifySaved();
                             }}
-                            aria-label="Toggle live update documentation indexing"
-                            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 ${
-                                docLiveUpdate
-                                    ? "bg-neutral-900 dark:bg-white"
-                                    : "bg-neutral-300 dark:bg-[#333333]"
-                            }`}
-                        >
-                            <span
-                                aria-hidden="true"
-                                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white dark:bg-black shadow-xs ring-0 transition duration-200 ease-in-out ${
-                                    docLiveUpdate
-                                        ? "translate-x-4"
-                                        : "translate-x-0"
-                                }`}
-                            />
-                        </button>
+                            ariaLabel="Toggle live update documentation indexing"
+                        />
                     </div>
                 </div>
 
