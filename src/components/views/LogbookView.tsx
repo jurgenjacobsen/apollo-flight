@@ -10,6 +10,7 @@ import {
     LogbookExportFormat,
 } from "../../types/flight";
 import {
+    Button,
     PaginationBar,
     ConfirmDeleteButton,
     TableColumnCustomizer,
@@ -677,10 +678,10 @@ export const LogbookView: React.FC = () => {
 
                     {/* Recycle Bin Button */}
                     <Tooltip content="Open Recycle Bin (deleted flights retained for 30 days)">
-                        <button
-                            type="button"
+                        <Button
+                            variant="outline"
                             onClick={() => setActiveView("recycle-bin")}
-                            className="h-8 inline-flex items-center gap-1.5 px-2.5 text-xs font-medium rounded-sm border border-neutral-200 dark:border-geist-hairline bg-white dark:bg-geist-surface hover:bg-neutral-100 dark:hover:bg-[#1f1f1f] text-neutral-700 dark:text-neutral-300 transition-colors shadow-xs shrink-0 select-none"
+                            className="h-8 px-2.5! shrink-0"
                         >
                             <Trash2 className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                             <span>Recycle Bin</span>
@@ -689,7 +690,7 @@ export const LogbookView: React.FC = () => {
                                     {recycleBin.length}
                                 </span>
                             )}
-                        </button>
+                        </Button>
                     </Tooltip>
                 </div>
             </div>

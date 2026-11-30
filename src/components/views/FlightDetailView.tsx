@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef } from "react";
-import { Tooltip } from "../ui";
+import { Button, Tooltip } from "../ui";
 import {
     useFlightStore,
     safeInvoke,
@@ -931,14 +931,14 @@ export const FlightDetailView: React.FC = () => {
 
                     {/* Return to Logbook */}
                     <Tooltip content="Return to Logbook">
-                        <button
-                            type="button"
+                        <Button
+                            variant="outline"
                             onClick={() => setActiveView("logbook")}
-                            className="h-8 inline-flex items-center gap-1.5 px-3 text-xs font-medium rounded-sm border bg-white dark:bg-geist-surface hover:bg-neutral-100 dark:hover:bg-[#1f1f1f] text-neutral-800 dark:text-neutral-200 border-neutral-200 dark:border-geist-hairline shadow-xs transition-colors duration-150 select-none cursor-pointer"
+                            className="h-8"
                         >
                             <ArrowLeft className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                             <span>Logbook</span>
-                        </button>
+                        </Button>
                     </Tooltip>
 
                     {/* Expanding Delete Confirmation Button */}

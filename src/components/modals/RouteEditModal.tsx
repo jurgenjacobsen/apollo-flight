@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useFlightStore } from "../../store/flightStore";
-import { Tooltip } from "../ui";
+import { Button, Tooltip } from "../ui";
 import { Airport } from "../../types/flight";
 import { SavedRoute, RouteSector, AircraftCategory } from "../../types/route";
 import {
@@ -619,15 +619,15 @@ export const RouteEditModal: React.FC<RouteEditModalProps> = ({
                                     {legs.length === 1 ? "Leg" : "Legs"})
                                 </h3>
                             </div>
-                            <button
-                                type="button"
+                            <Button
+                                variant="secondary"
+                                size="sm"
                                 onClick={handleAddLeg}
                                 disabled={legs.length >= 6}
-                                className="flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Add Leg</span>
-                            </button>
+                            </Button>
                         </div>
 
                         {/* Legs List */}
@@ -923,20 +923,19 @@ export const RouteEditModal: React.FC<RouteEditModalProps> = ({
 
                 {/* Modal Footer Actions */}
                 <div className="flex items-center justify-between px-5 py-3 border-t border-neutral-200 dark:border-geist-hairline bg-neutral-50/70 dark:bg-[#161616]">
-                    <button
-                        type="button"
+                    <Button
+                        variant="ghost"
                         onClick={onClose}
                         disabled={isSaving}
-                        className="px-3 py-1.5 text-xs font-medium rounded-sm text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
                     >
                         Cancel
-                    </button>
+                    </Button>
 
-                    <button
-                        type="button"
+                    <Button
+                        variant="primary"
+                        size="lg"
                         onClick={handleSave}
                         disabled={isSaving || !totals.isFullyCalculated}
-                        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-sm bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-100 text-white dark:text-black transition-colors shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <Save className="w-3.5 h-3.5" />
                         <span>
@@ -946,7 +945,7 @@ export const RouteEditModal: React.FC<RouteEditModalProps> = ({
                                   ? "Save Changes"
                                   : "Create Flight Route"}
                         </span>
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>,

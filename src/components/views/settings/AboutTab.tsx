@@ -1,5 +1,5 @@
 import React from "react";
-import { Tooltip } from "../../ui";
+import { Button, Tooltip } from "../../ui";
 import { useFlightStore } from "../../../store/flightStore";
 import packageJson from "../../../../package.json";
 import { RefreshCw, Download } from "lucide-react";
@@ -127,8 +127,8 @@ export const AboutTab: React.FC<AboutTabProps> = ({ notifySaved }) => {
                     </div>
 
                     <div className="shrink-0 flex items-center gap-2">
-                        <button
-                            type="button"
+                        <Button
+                            variant={availableUpdate ? "success" : "primary"}
                             onClick={
                                 availableUpdate
                                     ? handleInstallUpdate
@@ -137,11 +137,6 @@ export const AboutTab: React.FC<AboutTabProps> = ({ notifySaved }) => {
                             disabled={
                                 isCheckingUpdate || isInstallingUpdate
                             }
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 ${
-                                availableUpdate
-                                    ? "bg-emerald-600 enabled:hover:bg-emerald-500 text-white focus-visible:ring-emerald-400 shadow-xs"
-                                    : "bg-neutral-900 enabled:hover:bg-neutral-800 dark:bg-white dark:enabled:hover:bg-neutral-200 text-white dark:text-black shadow-xs focus-visible:ring-neutral-400"
-                            }`}
                         >
                             {isInstallingUpdate ? (
                                 <>
@@ -173,19 +168,19 @@ export const AboutTab: React.FC<AboutTabProps> = ({ notifySaved }) => {
                                     </span>
                                 </>
                             )}
-                        </button>
+                        </Button>
                         {availableUpdate && !isInstallingUpdate && (
                             <Tooltip content="Check again">
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="ghost"
                                     onClick={handleCheckForUpdates}
                                     disabled={isCheckingUpdate}
-                                    className="p-1.5 rounded-sm text-neutral-500 enabled:hover:text-neutral-900 dark:enabled:hover:text-white enabled:hover:bg-neutral-100 dark:enabled:hover:bg-neutral-800 transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50"
+                                    className="p-1.5!"
                                 >
                                     <RefreshCw
                                         className={`w-3.5 h-3.5 ${isCheckingUpdate ? "animate-spin" : ""}`}
                                     />
-                                </button>
+                                </Button>
                             </Tooltip>
                         )}
                     </div>

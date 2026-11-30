@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useFlightStore } from "../../store/flightStore";
+import { Button } from "../ui";
 import { AlertTriangle, AlertCircle, Info, X, ChevronDown, ChevronUp } from "lucide-react";
 
 export const SystemErrorModal: React.FC = () => {
@@ -104,24 +105,19 @@ export const SystemErrorModal: React.FC = () => {
                 {/* Footer Controls */}
                 <div className="px-5 py-3.5 border-t border-neutral-200 dark:border-geist-hairline bg-neutral-50/60 dark:bg-[#0c0c0c] flex items-center justify-end gap-2">
                     {onAction && actionLabel && (
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             onClick={() => {
                                 onAction();
                                 dismissSystemError();
                             }}
-                            className="px-3.5 py-1.5 rounded-xs text-xs font-medium bg-neutral-900 dark:bg-white text-white dark:text-black hover:opacity-90 transition-all shadow-xs"
                         >
                             {actionLabel}
-                        </button>
+                        </Button>
                     )}
-                    <button
-                        type="button"
-                        onClick={dismissSystemError}
-                        className="px-3.5 py-1.5 rounded-xs text-xs font-medium border border-neutral-200 dark:border-geist-hairline bg-white dark:bg-geist-card text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-geist-cardHover transition-colors"
-                    >
+                    <Button variant="outline" onClick={dismissSystemError}>
                         Dismiss
-                    </button>
+                    </Button>
                 </div>
             </div>
         </div>

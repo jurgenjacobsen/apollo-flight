@@ -8,6 +8,7 @@ import {
 } from "../../data/aircraftCategories";
 import { calculateDistanceNm } from "../../data/mockData";
 import {
+    Button,
     PaginationBar,
     ConfirmDeleteButton,
     TableColumnCustomizer,
@@ -393,24 +394,26 @@ Recommended Altitudes: ${sectors.map((s, i) => `Leg ${i + 1}: ${formatFlightLeve
                 </div>
 
                 <div className="flex items-center gap-2.5 w-full md:w-auto flex-wrap">
-                    <button
+                    <Button
+                        variant="outline"
                         onClick={() => {
                             setRouteToEdit(null);
                             setIsEditModalOpen(true);
                         }}
-                        className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-sm text-xs font-medium bg-white hover:bg-neutral-100 dark:bg-geist-surface dark:hover:bg-[#1f1f1f] border border-neutral-200 dark:border-geist-hairline text-neutral-700 dark:text-neutral-300 transition-colors duration-150 shadow-xs shrink-0 select-none"
+                        className="h-8 shrink-0"
                     >
                         <Plus className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                         <span>Manual Route</span>
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
+                        variant="primary"
                         onClick={() => setActiveView("new-route")}
-                        className="h-8 inline-flex items-center justify-center gap-1.5 px-3 rounded-sm text-xs font-medium bg-neutral-900 hover:bg-black dark:bg-[#ededed] dark:hover:bg-white text-white dark:text-black border border-neutral-900 dark:border-neutral-200 transition-colors duration-150 shadow-xs shrink-0 select-none"
+                        className="h-8 shrink-0"
                     >
                         <Sparkles className="w-3.5 h-3.5" />
                         <span>New Route</span>
-                    </button>
+                    </Button>
                 </div>
             </div>
 
@@ -574,13 +577,14 @@ Recommended Altitudes: ${sectors.map((s, i) => `Leg ${i + 1}: ${formatFlightLeve
                             </p>
                         </div>
                         {!searchQuery && (
-                            <button
+                            <Button
+                                variant="primary"
                                 onClick={() => setActiveView("new-route")}
-                                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-xs font-medium bg-neutral-900 hover:bg-black dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-black transition-colors"
+                                className="mt-2"
                             >
                                 <Sparkles className="w-3.5 h-3.5" />
                                 <span>Explore New Routes</span>
-                            </button>
+                            </Button>
                         )}
                     </div>
                 ) : (

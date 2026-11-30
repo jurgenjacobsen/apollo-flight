@@ -1,5 +1,6 @@
 import React from "react";
 import { useFlightStore } from "../../../store/flightStore";
+import { Button } from "../../ui";
 import { RefreshCw, AlertTriangle } from "lucide-react";
 
 interface DispatchNavdataTabProps {
@@ -78,13 +79,12 @@ export const DispatchNavdataTab: React.FC<DispatchNavdataTabProps> = ({ notifySa
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             onClick={handleSyncAirports}
                             disabled={
                                 isSyncingAirports || !!activeFlight
                             }
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium bg-neutral-900 enabled:hover:bg-neutral-800 dark:bg-white dark:enabled:hover:bg-neutral-200 text-white dark:text-black transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 shadow-xs"
                         >
                             <RefreshCw
                                 className={`w-3.5 h-3.5 ${isSyncingAirports ? "animate-spin" : ""}`}
@@ -94,7 +94,7 @@ export const DispatchNavdataTab: React.FC<DispatchNavdataTabProps> = ({ notifySa
                                     ? "Syncing Dataset..."
                                     : "Sync Dataset"}
                             </span>
-                        </button>
+                        </Button>
                     </div>
                 </div>
 

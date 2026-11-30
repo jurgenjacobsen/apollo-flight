@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { GeneratedRoute } from "../../types/route";
 import {
+    Button,
     Tooltip,
     TableColumnCustomizer,
     TableCompactToggle,
@@ -487,18 +488,19 @@ export const SectorAccordionList: React.FC<SectorAccordionListProps> = ({
                                                             </div>
 
                                                             {airacStatus?.isInstalled ? (
-                                                                <button
-                                                                    type="button"
+                                                                <Button
+                                                                    variant="primary"
+                                                                    size="sm"
                                                                     onClick={(e) => {
                                                                         e.stopPropagation();
                                                                         handleRouteAirwaysForSector(sector.sectorIndex - 1);
                                                                     }}
                                                                     disabled={isRoutingAirways}
-                                                                    className="px-2.5 py-1 rounded-sm text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition-colors disabled:opacity-50 flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                                                                    className="bg-sky-600! enabled:hover:bg-sky-700! text-white! self-start sm:self-auto"
                                                                 >
                                                                     <Radio className={`w-3 h-3 ${isRoutingAirways ? "animate-spin" : ""}`} />
                                                                     <span>{isRoutingAirways ? "Calculating..." : "Solve Airway Route"}</span>
-                                                                </button>
+                                                                </Button>
                                                             ) : (
                                                                 <span className="text-[11px] text-neutral-400">
                                                                     Install Navigraph AIRAC in Settings to enable

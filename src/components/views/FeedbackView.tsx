@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useFlightStore, safeInvoke } from "../../store/flightStore";
-import { Tooltip } from "../ui";
+import { Button, Tooltip } from "../ui";
 import {
     LifeBuoy,
     Send,
@@ -654,10 +654,10 @@ export const FeedbackView: React.FC = () => {
                     <div className="p-5 bg-neutral-50 dark:bg-black/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="flex flex-wrap items-center gap-2">
                             <Tooltip content="Copy markdown report to clipboard">
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="secondary"
+                                    size="lg"
                                     onClick={handleCopyMarkdown}
-                                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-geist-card dark:hover:bg-[#222222] text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-geist-hairline transition-colors cursor-pointer"
                                 >
                                     {copied ? (
                                         <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -665,13 +665,13 @@ export const FeedbackView: React.FC = () => {
                                         <Copy className="w-3.5 h-3.5" />
                                     )}
                                     <span>{copied ? "Copied" : "Copy"}</span>
-                                </button>
+                                </Button>
                             </Tooltip>
                             <Tooltip content="Download full report as markdown file">
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="secondary"
+                                    size="lg"
                                     onClick={handleExportMarkdown}
-                                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-medium bg-neutral-100 hover:bg-neutral-200 dark:bg-geist-card dark:hover:bg-[#222222] text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-geist-hairline transition-colors cursor-pointer"
                                 >
                                     {exportSuccess ? (
                                         <Check className="w-3.5 h-3.5 text-emerald-500" />
@@ -681,19 +681,20 @@ export const FeedbackView: React.FC = () => {
                                     <span>
                                         {exportSuccess ? "Exported" : "Export .md"}
                                     </span>
-                                </button>
+                                </Button>
                             </Tooltip>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <button
-                                type="button"
+                            <Button
+                                variant="primary"
+                                size="lg"
                                 onClick={handleOpenGitHub}
                                 disabled={!title.trim() || !description.trim()}
-                                className="flex items-center justify-center gap-2 px-5 py-2 rounded-sm text-xs font-medium bg-neutral-900 hover:bg-black dark:bg-[#ededed] dark:hover:bg-white text-white dark:text-black transition-colors disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 shadow-xs cursor-pointer"
+                                className="px-5!"
                             >
                                 <Send className="w-3.5 h-3.5" />
                                 <span>Submit via GitHub Issues</span>
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

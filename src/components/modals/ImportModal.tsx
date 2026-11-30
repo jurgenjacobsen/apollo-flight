@@ -1,6 +1,7 @@
 import React, { useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useFlightStore } from "../../store/flightStore";
+import { Button } from "../ui";
 import { ApolloExportBundle } from "../../types/flight";
 import {
     Upload,
@@ -601,21 +602,20 @@ export const ImportModal: React.FC<ImportModalProps> = ({
 
                 {/* Footer Actions */}
                 <div className="flex items-center justify-between px-5 py-3 border-t border-neutral-200 dark:border-geist-hairline bg-neutral-50/70 dark:bg-[#161616]">
-                    <button
-                        type="button"
+                    <Button
+                        variant="ghost"
                         onClick={onClose}
                         disabled={isProcessing}
-                        className="px-3 py-1.5 text-xs font-medium rounded-sm text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors"
                     >
                         Cancel
-                    </button>
+                    </Button>
 
                     {bundle && (
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
+                            size="lg"
                             onClick={handleExecuteImport}
                             disabled={isProcessing}
-                            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-sm bg-neutral-900 enabled:hover:bg-neutral-800 dark:bg-white dark:enabled:hover:bg-neutral-200 text-white dark:text-black transition-colors shadow-xs cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <Upload className="w-3.5 h-3.5" />
                             <span>
@@ -623,7 +623,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                                     ? "Importing Data..."
                                     : "Import Selected Data"}
                             </span>
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>

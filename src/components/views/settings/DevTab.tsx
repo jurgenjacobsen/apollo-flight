@@ -8,7 +8,7 @@ import {
     Sparkles,
 } from "lucide-react";
 import { useFlightStore } from "../../../store/flightStore";
-import { Checkbox } from "../../ui";
+import { Button, Checkbox } from "../../ui";
 
 interface DevTabProps {
     onOpenImportModal: () => void;
@@ -83,11 +83,6 @@ export const DevTab: React.FC<DevTabProps> = ({ onOpenImportModal }) => {
         });
     };
 
-    const buttonClass =
-        "px-3.5 py-1.5 text-xs rounded-xs bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition-all flex items-center gap-1.5 shadow-xs font-medium";
-    const secondaryButtonClass =
-        "px-3 py-1.5 text-xs rounded-xs bg-neutral-100 dark:bg-[#1a1a1a] text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-geist-hairline hover:bg-neutral-200/70 dark:hover:bg-[#222222] transition-colors flex items-center gap-1.5 font-medium";
-
     return (
         <div className="space-y-6">
             <div className="border border-neutral-200 dark:border-geist-hairline rounded-sm divide-y divide-neutral-200 dark:divide-geist-hairline bg-white dark:bg-geist-card/30">
@@ -103,14 +98,13 @@ export const DevTab: React.FC<DevTabProps> = ({ onOpenImportModal }) => {
                         </p>
                     </div>
                     <div className="shrink-0">
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             onClick={() => setShowOnboarding(true)}
-                            className={buttonClass}
                         >
                             <Sparkles className="w-3.5 h-3.5" />
                             <span>Test Onboarding</span>
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -127,14 +121,13 @@ export const DevTab: React.FC<DevTabProps> = ({ onOpenImportModal }) => {
                         </p>
                     </div>
                     <div className="shrink-0">
-                        <button
-                            type="button"
+                        <Button
+                            variant="primary"
                             onClick={handleTestLandingPopup}
-                            className={buttonClass}
                         >
                             <PlaneLanding className="w-3.5 h-3.5" />
                             <span>Test Landing Popup</span>
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -150,30 +143,27 @@ export const DevTab: React.FC<DevTabProps> = ({ onOpenImportModal }) => {
                         </p>
                     </div>
                     <div className="shrink-0 flex flex-wrap items-center gap-2">
-                        <button
-                            type="button"
+                        <Button
+                            variant="secondary"
                             onClick={() => handleTestSystemModal("error")}
-                            className={secondaryButtonClass}
                         >
                             <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
                             <span>Error</span>
-                        </button>
-                        <button
-                            type="button"
+                        </Button>
+                        <Button
+                            variant="secondary"
                             onClick={() => handleTestSystemModal("warning")}
-                            className={secondaryButtonClass}
                         >
                             <AlertCircle className="w-3.5 h-3.5 text-amber-500" />
                             <span>Warning</span>
-                        </button>
-                        <button
-                            type="button"
+                        </Button>
+                        <Button
+                            variant="secondary"
                             onClick={() => handleTestSystemModal("info")}
-                            className={secondaryButtonClass}
                         >
                             <Info className="w-3.5 h-3.5 text-blue-500" />
                             <span>Info</span>
-                        </button>
+                        </Button>
                     </div>
                 </div>
 
@@ -211,14 +201,13 @@ export const DevTab: React.FC<DevTabProps> = ({ onOpenImportModal }) => {
                         </p>
                     </div>
                     <div className="shrink-0">
-                        <button
-                            type="button"
+                        <Button
+                            variant="secondary"
                             onClick={onOpenImportModal}
-                            className={secondaryButtonClass}
                         >
                             <FileUp className="w-3.5 h-3.5" />
                             <span>Test Import Modal</span>
-                        </button>
+                        </Button>
                     </div>
                 </div>
             </div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useFlightStore } from "../../store/flightStore";
 import { formatLogbookDuration } from "../../utils/flightFormatters";
 import {
+    Button,
     PaginationBar,
     ConfirmDeleteButton,
     Tooltip,
@@ -228,14 +229,13 @@ export const RecycleBinView: React.FC = () => {
                             confirmTitle="Click again to confirm permanent deletion of all items"
                         />
                     )}
-                    <button
-                        type="button"
+                    <Button
+                        variant="outline"
                         onClick={() => setActiveView("logbook")}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium bg-white hover:bg-neutral-100 dark:bg-[#181818] dark:hover:bg-[#222] border border-neutral-200 dark:border-geist-hairline text-neutral-800 dark:text-neutral-200 transition-colors shadow-2xs"
                     >
                         <ArrowLeft className="w-3.5 h-3.5" />
                         <span>Back to Logbook</span>
-                    </button>
+                    </Button>
                 </div>
             </div>
 

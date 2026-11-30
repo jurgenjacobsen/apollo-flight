@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useFlightStore } from "../../store/flightStore";
+import { Button } from "../ui";
 import {
     Activity,
     Scale,
@@ -344,11 +345,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                                 <CheckCircle2 className="w-4 h-4" />
                                                 <span>Core Database Ready</span>
                                             </div>
-                                            <button
-                                                type="button"
+                                            <Button
+                                                variant="primary"
                                                 onClick={() => syncOurAirports()}
                                                 disabled={isSyncingAirports}
-                                                className="px-3 py-1.5 rounded-xs bg-neutral-900 dark:bg-white text-white dark:text-black font-medium text-xs flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 transition-all shadow-xs"
                                             >
                                                 <RefreshCw
                                                     className={`w-3.5 h-3.5 ${
@@ -356,14 +356,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                                     }`}
                                                 />
                                                 <span>{isSyncingAirports ? "Syncing..." : "Sync Full (Online)"}</span>
-                                            </button>
+                                            </Button>
                                         </>
                                     ) : (
-                                        <button
-                                            type="button"
+                                        <Button
+                                            variant="primary"
                                             onClick={() => syncOurAirports()}
                                             disabled={isSyncingAirports}
-                                            className="px-3.5 py-1.5 rounded-xs bg-neutral-900 dark:bg-white text-white dark:text-black font-medium text-xs flex items-center gap-1.5 hover:opacity-90 disabled:opacity-50 transition-all shadow-xs"
                                         >
                                             <RefreshCw
                                                 className={`w-3.5 h-3.5 ${
@@ -371,7 +370,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                                 }`}
                                             />
                                             <span>Sync Global Aerodromes</span>
-                                        </button>
+                                        </Button>
                                     )}
                                 </div>
                             </div>
@@ -500,35 +499,29 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="px-5 py-3.5 border-t border-neutral-200 dark:border-geist-hairline bg-neutral-50/60 dark:bg-[#0c0c0c] flex items-center justify-between">
                     <div>
                         {currentStep > 1 && (
-                            <button
-                                type="button"
+                            <Button
+                                variant="ghost"
                                 onClick={() => setCurrentStep((s) => s - 1)}
-                                className="px-3.5 py-1.5 rounded-xs text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/50 dark:hover:bg-geist-cardHover transition-colors flex items-center gap-1.5"
                             >
                                 <ArrowLeft className="w-3.5 h-3.5" />
                                 <span>Back</span>
-                            </button>
+                            </Button>
                         )}
                     </div>
 
                     <div className="flex items-center gap-2">
                         {currentStep < totalSteps ? (
-                            <button
-                                type="button"
+                            <Button
+                                variant="primary"
                                 onClick={() => setCurrentStep((s) => s + 1)}
-                                className="px-4 py-1.5 rounded-xs bg-neutral-900 dark:bg-white text-white dark:text-black text-xs font-medium hover:opacity-90 transition-all flex items-center gap-1.5 shadow-xs"
                             >
                                 <span>Continue</span>
                                 <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
+                            </Button>
                         ) : (
-                            <button
-                                type="button"
-                                onClick={handleFinish}
-                                className="px-4 py-1.5 rounded-xs bg-neutral-900 dark:bg-white text-white dark:text-black text-xs font-medium hover:opacity-90 transition-all flex items-center gap-1.5 shadow-xs"
-                            >
+                            <Button variant="primary" onClick={handleFinish}>
                                 <span>Finish & Start Flying</span>
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </div>

@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { safeInvoke } from "../../store/flightStore";
+import { Button } from "./Button";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 interface Props {
@@ -61,21 +62,16 @@ export class ErrorBoundary extends Component<Props, State> {
                     )}
 
                     <div className="flex items-center gap-2">
-                        <button
-                            type="button"
-                            onClick={this.handleReset}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm bg-neutral-900 text-white dark:bg-white dark:text-black hover:opacity-90 transition-opacity cursor-pointer shadow-xs"
-                        >
+                        <Button variant="primary" onClick={this.handleReset}>
                             <RotateCcw className="w-3.5 h-3.5" />
                             <span>Try Again</span>
-                        </button>
-                        <button
-                            type="button"
+                        </Button>
+                        <Button
+                            variant="outline"
                             onClick={() => window.location.reload()}
-                            className="px-3 py-1.5 text-xs font-medium rounded-sm border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors cursor-pointer text-neutral-700 dark:text-neutral-300"
                         >
                             Reload App
-                        </button>
+                        </Button>
                     </div>
                 </div>
             );

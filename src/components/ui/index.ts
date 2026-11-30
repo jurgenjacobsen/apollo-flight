@@ -8,3 +8,4 @@ export * from "./TableCompactToggle";
 export * from "./ResizableHeaderCell";
 export * from "./ErrorBoundary";
 export * from "./Checkbox";
+export * from "./Button";

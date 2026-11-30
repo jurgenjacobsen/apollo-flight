@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useFlightStore } from "../../store/flightStore";
-import { Tooltip } from "../ui";
+import { Button, Tooltip } from "../ui";
 import {
     Sparkles,
     Download,
@@ -78,26 +78,27 @@ export const UpdateNotificationBanner: React.FC = () => {
                         </div>
                     ) : (
                         <>
-                            <button
-                                type="button"
+                            <Button
+                                variant="success"
+                                size="sm"
                                 onClick={installUpdate}
-                                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors shadow-xs"
                             >
                                 <Download className="w-3.5 h-3.5" />
                                 <span>Update & Restart</span>
-                            </button>
+                            </Button>
 
                             <Tooltip content="View update options in Settings">
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
                                     onClick={() => {
                                         setSettingsActiveTab("settings-about");
                                         setActiveView("settings");
                                     }}
-                                    className="px-2.5 py-1 rounded-sm text-xs text-neutral-400 hover:text-white hover:bg-neutral-800 dark:hover:bg-[#222222] transition-colors"
+                                    className="text-neutral-400! enabled:hover:text-white! enabled:hover:bg-neutral-800!"
                                 >
                                     Settings
-                                </button>
+                                </Button>
                             </Tooltip>
 
                             <Tooltip content="Dismiss update notice for this session">

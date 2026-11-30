@@ -20,7 +20,7 @@ import { Airport, Runway } from "../../types/flight";
 import { LiveTrafficAircraft, LiveTrafficSource } from "../../types/traffic";
 import { fetchLiveTraffic } from "../../services/trafficService";
 import { FALLBACK_AIRPORTS } from "../../data/fallbackAirports";
-import { Checkbox, Tooltip } from "../ui";
+import { Button, Checkbox, Tooltip } from "../ui";
 import {
     TelemetryChart,
     TelemetryChartPoint,
@@ -1063,14 +1063,8 @@ export const Overview: React.FC = () => {
                         <Gauge className="w-3.5 h-3.5 text-neutral-400" />
                     </div>
                     <div className="px-3 py-1.5 rounded-sm border min-h-[42px] flex items-center justify-between gap-2 text-lg sm:text-xl font-semibold tabular-nums tracking-tight truncate text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#1a1a1a] border-neutral-200 dark:border-geist-hairline">
-                        {currentTelemetry.simConnected ? (
-                            <>
-                                <span className="truncate">{currentTelemetry.altitudeMsl.toLocaleString()}</span>
-                                <span className="text-xs font-normal text-neutral-500 dark:text-geist-muted shrink-0">ft</span>
-                            </>
-                        ) : (
-                            "-"
-                        )}
+                        <span className="truncate">{(currentTelemetry.altitudeMsl ?? 0).toLocaleString()}</span>
+                        <span className="text-xs font-normal text-neutral-500 dark:text-geist-muted shrink-0">ft</span>
                     </div>
                 </div>
 
@@ -1081,14 +1075,8 @@ export const Overview: React.FC = () => {
                         <Wind className="w-3.5 h-3.5 text-neutral-400" />
                     </div>
                     <div className="px-3 py-1.5 rounded-sm border min-h-[42px] flex items-center justify-between gap-2 text-lg sm:text-xl font-semibold tabular-nums tracking-tight truncate text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#1a1a1a] border-neutral-200 dark:border-geist-hairline">
-                        {currentTelemetry.simConnected ? (
-                            <>
-                                <span className="truncate">{currentTelemetry.groundSpeed}</span>
-                                <span className="text-xs font-normal text-neutral-500 dark:text-geist-muted shrink-0">kt</span>
-                            </>
-                        ) : (
-                            "-"
-                        )}
+                        <span className="truncate">{currentTelemetry.groundSpeed ?? 0}</span>
+                        <span className="text-xs font-normal text-neutral-500 dark:text-geist-muted shrink-0">kt</span>
                     </div>
                 </div>
 
@@ -1099,9 +1087,7 @@ export const Overview: React.FC = () => {
                         <Compass className="w-3.5 h-3.5 text-neutral-400" />
                     </div>
                     <div className="px-3 py-1.5 rounded-sm border min-h-[42px] flex items-center text-lg sm:text-xl font-semibold tabular-nums tracking-tight truncate text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#1a1a1a] border-neutral-200 dark:border-geist-hairline">
-                        {currentTelemetry.simConnected
-                            ? `${String(Math.round(currentTelemetry.heading)).padStart(3, "0")}°`
-                            : "-"}
+                        {`${String(Math.round(currentTelemetry.heading ?? 0)).padStart(3, "0")}°`}
                     </div>
                 </div>
 
@@ -1112,18 +1098,12 @@ export const Overview: React.FC = () => {
                         <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400" />
                     </div>
                     <div className="px-3 py-1.5 rounded-sm border min-h-[42px] flex items-center justify-between gap-2 text-lg sm:text-xl font-semibold tabular-nums tracking-tight truncate text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#1a1a1a] border-neutral-200 dark:border-geist-hairline">
-                        {currentTelemetry.simConnected ? (
-                            <>
-                                <span className="truncate">
-                                    {currentTelemetry.verticalSpeed > 0
-                                        ? `+${currentTelemetry.verticalSpeed}`
-                                        : currentTelemetry.verticalSpeed}
-                                </span>
-                                <span className="text-xs font-normal text-neutral-500 dark:text-geist-muted shrink-0">fpm</span>
-                            </>
-                        ) : (
-                            "-"
-                        )}
+                        <span className="truncate">
+                            {(currentTelemetry.verticalSpeed ?? 0) > 0
+                                ? `+${currentTelemetry.verticalSpeed}`
+                                : (currentTelemetry.verticalSpeed ?? 0)}
+                        </span>
+                        <span className="text-xs font-normal text-neutral-500 dark:text-geist-muted shrink-0">fpm</span>
                     </div>
                 </div>
 
@@ -1134,9 +1114,9 @@ export const Overview: React.FC = () => {
                         <Navigation className="w-3.5 h-3.5 text-neutral-400" />
                     </div>
                     <div className="px-2.5 py-1.5 rounded-sm border min-h-[42px] flex items-center text-xs sm:text-sm font-semibold tabular-nums tracking-tight text-neutral-900 dark:text-white bg-neutral-100 dark:bg-[#1a1a1a] border-neutral-200 dark:border-geist-hairline">
-                        {currentTelemetry.simConnected ? (() => {
-                            const pitchParts = formatPitchParts(currentTelemetry.pitch);
-                            const rollParts = formatRollParts(currentTelemetry.bank, false);
+                        {(() => {
+                            const pitchParts = formatPitchParts(currentTelemetry.pitch ?? 0);
+                            const rollParts = formatRollParts(currentTelemetry.bank ?? 0, false);
                             return (
                                 <div className="w-full grid grid-cols-2 divide-x divide-neutral-300 dark:divide-neutral-700">
                                     <div className="flex items-center justify-between gap-1 pr-2 min-w-0">
@@ -1153,9 +1133,7 @@ export const Overview: React.FC = () => {
                                     </div>
                                 </div>
                             );
-                        })() : (
-                            "-"
-                        )}
+                        })()}
                     </div>
                 </div>
 
@@ -1226,14 +1204,15 @@ export const Overview: React.FC = () => {
                                     </div>
                                 </div>
 
-                                <button
-                                    type="button"
+                                <Button
+                                    variant="danger"
+                                    size="lg"
                                     onClick={() => endActiveFlight()}
-                                    className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs py-2 px-3 rounded-sm font-medium transition-colors shadow-xs"
+                                    className="w-full"
                                 >
                                     <Square className="w-3.5 h-3.5 fill-white" />
-                                    <span>Finish & Save Flight</span>
-                                </button>
+                                    <span>Finish &amp; Save Flight</span>
+                                </Button>
                             </div>
                         ) : (
                             <div className="space-y-3">
@@ -1293,8 +1272,9 @@ export const Overview: React.FC = () => {
                                     }
                                 >
                                     <span className="inline-flex w-full">
-                                        <button
-                                            type="button"
+                                        <Button
+                                            variant="primary"
+                                            size="lg"
                                             disabled={!currentTelemetry.simConnected}
                                             onClick={() => {
                                                 if (!currentTelemetry.simConnected)
@@ -1309,11 +1289,11 @@ export const Overview: React.FC = () => {
                                                         : "MSFS Aircraft",
                                                 );
                                             }}
-                                            className="w-full flex items-center justify-center gap-2 bg-neutral-900 enabled:hover:bg-neutral-800 dark:bg-white dark:enabled:hover:bg-neutral-200 text-white dark:text-black text-xs py-2 px-3 rounded-sm font-medium transition-colors shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-default"
+                                            className="w-full"
                                         >
                                             <Play className="w-3.5 h-3.5 fill-current disabled:text-emerald-500 dark:text-emerald-600" />
                                             <span>Start Recording Flight</span>
-                                        </button>
+                                        </Button>
                                     </span>
                                 </Tooltip>
                             </div>

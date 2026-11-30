@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useFlightStore, safeInvoke } from "../../../store/flightStore";
+import { Button } from "../../ui";
 import { FolderOpen, Plus, Trash2 } from "lucide-react";
 
 interface DocumentationTabProps {
@@ -71,21 +72,20 @@ export const DocumentationTab: React.FC<DocumentationTabProps> = ({ notifySaved 
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                            <button
-                                type="button"
+                            <Button
+                                variant="outline"
                                 onClick={async () => {
                                     try {
                                         await safeInvoke("open_user_docs_folder");
                                     } catch {}
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium border border-neutral-200 dark:border-geist-hairline hover:bg-neutral-100 dark:hover:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-200 transition-colors shadow-xs"
                             >
                                 <FolderOpen className="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" />
                                 <span>Open User Docs Folder</span>
-                            </button>
+                            </Button>
 
-                            <button
-                                type="button"
+                            <Button
+                                variant="primary"
                                 onClick={async () => {
                                     try {
                                         const sel = await safeInvoke<string | null>("open_directory_dialog");
@@ -95,11 +95,10 @@ export const DocumentationTab: React.FC<DocumentationTabProps> = ({ notifySaved 
                                         }
                                     } catch {}
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-semibold bg-neutral-900 dark:bg-white text-white dark:text-black hover:bg-black dark:hover:bg-neutral-100 transition-colors shadow-xs"
                             >
                                 <Plus className="w-3.5 h-3.5" />
                                 <span>Browse Folder</span>
-                            </button>
+                            </Button>
                         </div>
                     </div>
 
@@ -122,8 +121,8 @@ export const DocumentationTab: React.FC<DocumentationTabProps> = ({ notifySaved 
                                 }
                             }}
                         />
-                        <button
-                            type="button"
+                        <Button
+                            variant="outline"
                             onClick={async () => {
                                 const trimmed = manualDocDir.trim();
                                 if (trimmed && !docCustomDirs.includes(trimmed)) {
@@ -133,10 +132,9 @@ export const DocumentationTab: React.FC<DocumentationTabProps> = ({ notifySaved 
                                 }
                             }}
                             disabled={!manualDocDir.trim()}
-                            className="px-3 py-1.5 text-xs font-medium rounded-sm border border-neutral-200 dark:border-geist-hairline hover:bg-neutral-100 dark:hover:bg-[#1a1a1a] text-neutral-700 dark:text-neutral-200 disabled:opacity-40 transition-colors"
                         >
                             Add Directory
-                        </button>
+                        </Button>
                     </div>
 
                     {/* Active Directory List */}
