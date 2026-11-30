@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useFlightStore } from "../../store/flightStore";
 import { SavedRoute, RouteSector } from "../../types/route";
 import {
@@ -80,7 +81,13 @@ const DEFAULT_SAVED_ROUTES_COLUMNS: ColumnDefinition[] = [
 export const SavedRoutesView: React.FC = () => {
     const savedRoutes = useFlightStore((s) => s.savedRoutes);
     const fetchSavedRoutes = useFlightStore((s) => s.fetchSavedRoutes);
-    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const { simConnected } = useFlightStore(
+        useShallow((s) => ({
+            simConnected: s.currentTelemetry.simConnected,
+            latBucket: Math.round(s.currentTelemetry.latitude * 100),
+            lonBucket: Math.round(s.currentTelemetry.longitude * 100),
+        })),
+    );
     const startManualFlight = useFlightStore((s) => s.startManualFlight);
     const setActiveView = useFlightStore((s) => s.setActiveView);
     const toggleRouteFavorite = useFlightStore((s) => s.toggleRouteFavorite);
@@ -809,7 +816,7 @@ Recommended Altitudes: ${sectors.map((s, i) => `Leg ${i + 1}: ${formatFlightLeve
                                     let flyDisabledReason = "";
                                     let distToDepNm: number | null = null;
 
-                                    if (!currentTelemetry.simConnected) {
+                                    if (!simConnected) {
                                         canFly = false;
                                         flyDisabledReason =
                                             "Simulator disconnected. Launch MSFS & FSUIPC.";
@@ -818,9 +825,12 @@ Recommended Altitudes: ${sectors.map((s, i) => `Leg ${i + 1}: ${formatFlightLeve
                                         flyDisabledReason =
                                             "Departure coordinates unavailable.";
                                     } else {
+                                        const { latitude, longitude } =
+                                            useFlightStore.getState()
+                                                .currentTelemetry;
                                         distToDepNm = calculateDistanceNm(
-                                            currentTelemetry.latitude,
-                                            currentTelemetry.longitude,
+                                            latitude,
+                                            longitude,
                                             firstSector.departure.latitude,
                                             firstSector.departure.longitude,
                                         );

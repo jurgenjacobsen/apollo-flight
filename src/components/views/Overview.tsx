@@ -576,7 +576,7 @@ export const Overview: React.FC = () => {
             tat: pt.tat,
             visibility: pt.visibility,
         }));
-    }, [activeFlight?.telemetryPoints, zoomTimeRange]);
+    }, [activeFlight?.telemetryPoints, activeFlight?.telemetryPoints?.length, zoomTimeRange]);
 
     // Map controls & layer data
     const [isFollow, setIsFollow] = useState(true);
@@ -818,7 +818,7 @@ export const Overview: React.FC = () => {
             }
         }
         return path;
-    }, [activeFlight?.telemetryPoints]);
+    }, [activeFlight?.telemetryPoints, activeFlight?.telemetryPoints?.length]);
 
     const hasSimCoords =
         Boolean(currentTelemetry?.simConnected) &&

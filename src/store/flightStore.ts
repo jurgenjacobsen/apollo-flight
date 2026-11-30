@@ -1,9 +1,11 @@
 import { create } from "zustand";
-import { persist, createJSONStorage, StateStorage } from "zustand/middleware";
+import { persist, PersistStorage, StorageValue } from "zustand/middleware";
 
-const debouncedStorage: StateStorage = (() => {
+// Debounce JSON.stringify as well as localStorage.setItem so 20 Hz telemetry ticks
+// never block the main thread serializing the entire logbook and saved routes.
+const debouncedPersistStorage: PersistStorage<any> = (() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
-    let pending: { name: string; value: string } | null = null;
+    let pending: { name: string; value: StorageValue<any> } | null = null;
 
     const flush = () => {
         if (timer) {
@@ -12,7 +14,7 @@ const debouncedStorage: StateStorage = (() => {
         }
         if (pending && typeof localStorage !== "undefined") {
             try {
-                localStorage.setItem(pending.name, pending.value);
+                localStorage.setItem(pending.name, JSON.stringify(pending.value));
             } catch {}
             pending = null;
         }
@@ -24,9 +26,17 @@ const debouncedStorage: StateStorage = (() => {
     }
 
     return {
-        getItem: (name) =>
-            typeof localStorage !== "undefined" ? localStorage.getItem(name) : null,
-        setItem: (name: string, value: string) => {
+        getItem: (name) => {
+            if (typeof localStorage === "undefined") return null;
+            const str = localStorage.getItem(name);
+            if (!str) return null;
+            try {
+                return JSON.parse(str) as StorageValue<any>;
+            } catch {
+                return null;
+            }
+        },
+        setItem: (name, value) => {
             if (typeof localStorage === "undefined") return;
             pending = { name, value };
             if (timer) clearTimeout(timer);
@@ -3439,6 +3449,10 @@ export const useFlightStore = create<FlightState>()(
                         lastPoint.isOnGround !== current.isOnGround ||
                         Date.now() - lastPtMs >= 1000;
 
+                    if (shouldAppendToChart) {
+                        active.telemetryPoints.push(newPoint);
+                    }
+
                     const updatedActive: FlightRecord = {
                         ...active,
                         minOat,
@@ -3469,9 +3483,7 @@ export const useFlightStore = create<FlightState>()(
                                 (isNaN(distInc) ? 0 : distInc)
                             ).toFixed(1),
                         ),
-                        telemetryPoints: shouldAppendToChart
-                            ? [...active.telemetryPoints, newPoint]
-                            : active.telemetryPoints,
+                        telemetryPoints: active.telemetryPoints,
                     };
 
                     set({
@@ -4402,7 +4414,7 @@ export const useFlightStore = create<FlightState>()(
         }),
         {
             name: "apollo-flight-store",
-            storage: createJSONStorage(() => debouncedStorage),
+            storage: debouncedPersistStorage,
             partialize: (state) => ({
                 theme: state.theme,
                 weightUnit: state.weightUnit,
@@ -4418,19 +4430,15 @@ export const useFlightStore = create<FlightState>()(
                 docCustomDirs: state.docCustomDirs,
                 docLiveUpdate: state.docLiveUpdate,
                 savedRoutes: state.savedRoutes,
-                recycleBin: state.recycleBin.map(
-                    ({ telemetryPoints, ...rest }) => ({
-                        ...rest,
-                        telemetryPoints: [],
-                    }),
+                recycleBin: state.recycleBin.map((f) =>
+                    f.telemetryPoints?.length ? { ...f, telemetryPoints: [] } : f,
                 ),
-                flights: state.flights.map(({ telemetryPoints, ...rest }) => ({
-                    ...rest,
-                    telemetryPoints: [],
-                })),
+                flights: state.flights.map((f) =>
+                    f.telemetryPoints?.length ? { ...f, telemetryPoints: [] } : f,
+                ),
                 visitedAirports: state.visitedAirports,
                 visitedCountries: state.visitedCountries,
-                checklists: sanitizeChecklistList(state.checklists),
+                checklists: state.checklists,
             }),
             onRehydrateStorage: () => (state) => {
                 if (state) {

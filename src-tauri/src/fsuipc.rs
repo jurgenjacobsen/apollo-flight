@@ -515,8 +515,8 @@ pub fn start_telemetry_loop(app: AppHandle, is_running: Arc<AtomicBool>) {
 /// Computes the adaptive dynamic telemetry poll sleep interval based on altitude and flight regime:
 /// - Above 10,000 ft MSL: 1000ms (1 Hz) - high altitude cruise does not require rapid polling.
 /// - Airborne, 1,000 ft to 10,000 ft: 500ms (2 Hz) - standard climb, cruise, and approach.
-/// - Airborne, below 1,000 ft AGL: Gradual linear progression from 500ms down to 20ms (50 Hz) at touchdown.
-///   Formula: 20 + (agl_ft.clamp(0.0, 1000.0) / 1000.0) * (500.0 - 20.0).
+/// - Airborne, below 1,000 ft AGL: Gradual linear progression from 500ms down to 50ms (20 Hz) at touchdown.
+///   Formula: 50 + (agl_ft.clamp(0.0, 1000.0) / 1000.0) * (500.0 - 50.0).
 /// - On ground: 1000ms (1 Hz) when parked or taxiing slowly (< 10 kt); 100ms during high-speed rollout.
 pub fn calculate_dynamic_sleep_ms(packet: &TelemetryPacket) -> u64 {
     if packet.is_on_ground {
@@ -533,10 +533,10 @@ pub fn calculate_dynamic_sleep_ms(packet: &TelemetryPacket) -> u64 {
         } else if packet.altitude_agl >= 1000.0 {
             500
         } else {
-            // Below 1000 ft AGL: gradual interpolation from 500ms at 1000ft down to 20ms at 0ft
+            // Below 1000 ft AGL: gradual interpolation from 500ms at 1000ft down to 50ms at 0ft
             let agl_clamped = packet.altitude_agl.clamp(0.0, 1000.0);
             let factor = agl_clamped / 1000.0;
-            let ms = 20.0 + factor * (500.0 - 20.0);
+            let ms = 50.0 + factor * (500.0 - 50.0);
             ms.round() as u64
         }
     }
@@ -756,18 +756,18 @@ mod tests {
         pkt.altitude_agl = 1000.0;
         assert_eq!(calculate_dynamic_sleep_ms(&pkt), 500);
 
-        // 500 ft AGL -> 20 + 0.5 * 480 = 260ms
+        // 500 ft AGL -> 50 + 0.5 * 450 = 275ms
         pkt.altitude_msl = 1000.0;
         pkt.altitude_agl = 500.0;
-        assert_eq!(calculate_dynamic_sleep_ms(&pkt), 260);
+        assert_eq!(calculate_dynamic_sleep_ms(&pkt), 275);
 
-        // 100 ft AGL -> 20 + 0.1 * 480 = 68ms
+        // 100 ft AGL -> 50 + 0.1 * 450 = 95ms
         pkt.altitude_agl = 100.0;
-        assert_eq!(calculate_dynamic_sleep_ms(&pkt), 68);
+        assert_eq!(calculate_dynamic_sleep_ms(&pkt), 95);
 
-        // 0 ft AGL (touchdown) -> 20ms (50 Hz)
+        // 0 ft AGL (touchdown) -> 50ms (20 Hz)
         pkt.altitude_agl = 0.0;
-        assert_eq!(calculate_dynamic_sleep_ms(&pkt), 20);
+        assert_eq!(calculate_dynamic_sleep_ms(&pkt), 50);
 
         // On ground stationary / taxiing < 10 kt: 1000ms
         pkt.is_on_ground = true;

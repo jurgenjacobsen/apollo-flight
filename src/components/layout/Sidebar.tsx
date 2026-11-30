@@ -38,7 +38,6 @@ interface NavSection {
 
 export const Sidebar: React.FC = () => {
     const {
-        currentTelemetry,
         activeView,
         setActiveView,
         activeFlight,
@@ -47,7 +46,6 @@ export const Sidebar: React.FC = () => {
         toggleSidebar,
     } = useFlightStore(
         useShallow((s) => ({
-            currentTelemetry: s.currentTelemetry,
             activeView: s.activeView,
             setActiveView: s.setActiveView,
             activeFlight: s.activeFlight,

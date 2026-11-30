@@ -131,7 +131,11 @@ const POPULAR_COUNTRIES = [
 ];
 
 export const NewRouteView: React.FC = () => {
-    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const hasSimCoords = useFlightStore(
+        (s) =>
+            s.currentTelemetry.latitude !== 0 ||
+            s.currentTelemetry.longitude !== 0,
+    );
     const startManualFlight = useFlightStore((s) => s.startManualFlight);
     const setActiveView = useFlightStore((s) => s.setActiveView);
     const theme = useFlightStore((s) => s.theme);
@@ -325,11 +329,12 @@ export const NewRouteView: React.FC = () => {
     };
 
     const handleCenterCircleOnTelemetry = () => {
+        const { latitude, longitude } =
+            useFlightStore.getState().currentTelemetry;
         const target: [number, number] | null = nearestAirport
             ? [nearestAirport.latitude, nearestAirport.longitude]
-            : currentTelemetry.latitude !== 0 ||
-                currentTelemetry.longitude !== 0
-              ? [currentTelemetry.latitude, currentTelemetry.longitude]
+            : latitude !== 0 || longitude !== 0
+              ? [latitude, longitude]
               : null;
 
         if (target) {
@@ -743,20 +748,12 @@ export const NewRouteView: React.FC = () => {
     );
 
     useEffect(() => {
-        if (
-            currentTelemetry.latitude !== 0 ||
-            currentTelemetry.longitude !== 0
-        ) {
-            fetchNearestAirport(
-                currentTelemetry.latitude,
-                currentTelemetry.longitude,
-            );
+        if (hasSimCoords) {
+            const { latitude, longitude } =
+                useFlightStore.getState().currentTelemetry;
+            fetchNearestAirport(latitude, longitude);
         }
-    }, [
-        currentTelemetry.latitude,
-        currentTelemetry.longitude,
-        fetchNearestAirport,
-    ]);
+    }, [hasSimCoords, fetchNearestAirport]);
 
     const selectedProfile = AIRCRAFT_CATEGORIES[category];
 
@@ -1460,8 +1457,7 @@ Recommended Altitudes: ${route.sectors.map((s, i) => `Leg ${i + 1}: ${formatFlig
                                                             </button>
                                                         </Tooltip>
                                                         {(nearestAirport ||
-                                                            currentTelemetry.latitude !==
-                                                                0) && (
+                                                            hasSimCoords) && (
                                                             <button
                                                                 type="button"
                                                                 onClick={
