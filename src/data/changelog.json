@@ -1,5 +1,12 @@
 [
   {
+    "title": "UI Standardization, Performance & MVP Cleanup",
+    "description": "• **Performance & Recording**: Improved live telemetry recording responsiveness with incremental map path updates, downsampled live charts, throttled persistence storage, and reduced UI re-renders.\n• **UI Components**: Standardized buttons, switches, and segmented controls across the app with reusable UI components.\n• **New Route & Tables**: Reworked the Route Sectors section into the unified table component, fixed column resizing, and removed the terrain clearance profile.\n• **MVP Focus**: Removed the EFB companion feature to focus on the core desktop experience, cleaned up unused dependencies, and updated documentation.",
+    "badge": "0.0.7",
+    "date": "30-11-2026@21:44",
+    "type": "version"
+  },
+  {
     "title": "Profile, Checklists, Voice Co-Pilot & Live Traffic",
     "description": "• **Pilot Profile**: Career stats, 18 achievement badges, fleet analytics, and World Passport map.\n• **Checklists & Voice Co-Pilot**: Interactive SOPs with offline Vosk speech recognition, TTS readbacks, and EFB sync.\n• **Live Traffic & Planning**: VATSIM/IVAO live traffic layer, Navigraph AIRAC DFD v2, and SimBrief OFP import.\n• **Touchdown Overlay & Onboarding**: Multi-position themed touchdown popup and first-run setup wizard.\n• **Logbook, Docs & Settings**: Compact/customizable tables, Recycle Bin, Documentation browser, expanded units, and Developer Tools.",
     "badge": "0.0.6",
