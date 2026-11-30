@@ -39,8 +39,10 @@ const debouncedPersistStorage: PersistStorage<any> = (() => {
         setItem: (name, value) => {
             if (typeof localStorage === "undefined") return;
             pending = { name, value };
-            if (timer) clearTimeout(timer);
-            timer = setTimeout(flush, 1000);
+            // Throttle rather than debounce so continuous telemetry ticks don't starve persistence
+            if (!timer) {
+                timer = setTimeout(flush, 1000);
+            }
         },
         removeItem: (name) => {
             if (pending?.name === name) pending = null;

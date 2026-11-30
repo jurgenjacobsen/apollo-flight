@@ -40,7 +40,9 @@ export const Sidebar: React.FC = () => {
     const {
         activeView,
         setActiveView,
-        activeFlight,
+        isRecording,
+        activeDepartureIcao,
+        activeArrivalIcao,
         endActiveFlight,
         isSidebarCollapsed,
         toggleSidebar,
@@ -48,7 +50,9 @@ export const Sidebar: React.FC = () => {
         useShallow((s) => ({
             activeView: s.activeView,
             setActiveView: s.setActiveView,
-            activeFlight: s.activeFlight,
+            isRecording: Boolean(s.activeFlight),
+            activeDepartureIcao: s.activeFlight?.departureIcao,
+            activeArrivalIcao: s.activeFlight?.arrivalIcao,
             endActiveFlight: s.endActiveFlight,
             isSidebarCollapsed: s.isSidebarCollapsed,
             toggleSidebar: s.toggleSidebar,
@@ -238,7 +242,7 @@ export const Sidebar: React.FC = () => {
 
             {/* Sidebar Collapse Action & Flight Recorder */}
             <div className="p-2.5 border-t border-neutral-200 dark:border-geist-hairline bg-neutral-50/50 dark:bg-geist-surface space-y-2 overflow-hidden transition-all duration-300">
-                {activeFlight && (
+                {isRecording && (
                     <div className="bg-red-50 dark:bg-[#140a0a] border border-red-200 dark:border-red-900/60 rounded-sm p-2 overflow-hidden transition-all duration-200">
                         <div
                             className={`flex items-center justify-between mb-1.5 overflow-hidden transition-all duration-200 ${
@@ -252,8 +256,8 @@ export const Sidebar: React.FC = () => {
                                 Recording
                             </span>
                             <span className="text-[11px] font-mono text-neutral-700 dark:text-neutral-300 truncate">
-                                {activeFlight.departureIcao} ➔{" "}
-                                {activeFlight.arrivalIcao}
+                                {activeDepartureIcao} ➔{" "}
+                                {activeArrivalIcao}
                             </span>
                         </div>
 

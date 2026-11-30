@@ -554,28 +554,61 @@ export const Overview: React.FC = () => {
 
         const filtered = zoomTimeRange
             ? pts.filter((pt) => {
-                  const ts = new Date(pt.timestamp).getTime();
+                  const ts = Date.parse(pt.timestamp);
                   return ts >= zoomTimeRange.start && ts <= zoomTimeRange.end;
               })
             : pts;
 
-        return filtered.map((pt, idx) => ({
-            pointIndex: idx,
-            time: new Date(pt.timestamp).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-                hour12: false,
-            }),
-            altitude: Math.round(pt.altitudeMsl),
-            groundSpeed: Math.round(pt.groundSpeed),
-            windSpeed: pt.windSpeed,
-            windDirection: pt.windDirection,
-            heading: pt.heading,
-            oat: pt.oat,
-            tat: pt.tat,
-            visibility: pt.visibility,
-        }));
+        // Downsample long flights to keep live Recharts rendering responsive
+        const MAX_LIVE_CHART_POINTS = 600;
+        const step =
+            filtered.length > MAX_LIVE_CHART_POINTS
+                ? Math.ceil(filtered.length / MAX_LIVE_CHART_POINTS)
+                : 1;
+
+        const out: TelemetryChartPoint[] = [];
+        for (let i = 0; i < filtered.length; i += step) {
+            const pt = filtered[i];
+            const d = new Date(pt.timestamp);
+            const time = `${String(d.getHours()).padStart(2, "0")}:${String(
+                d.getMinutes(),
+            ).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+            out.push({
+                pointIndex: out.length,
+                time,
+                altitude: Math.round(pt.altitudeMsl),
+                groundSpeed: Math.round(pt.groundSpeed),
+                windSpeed: pt.windSpeed,
+                windDirection: pt.windDirection,
+                heading: pt.heading,
+                oat: pt.oat,
+                tat: pt.tat,
+                visibility: pt.visibility,
+            });
+        }
+
+        // Always include the latest point when stride-sampled
+        if (step > 1 && (filtered.length - 1) % step !== 0) {
+            const pt = filtered[filtered.length - 1];
+            const d = new Date(pt.timestamp);
+            const time = `${String(d.getHours()).padStart(2, "0")}:${String(
+                d.getMinutes(),
+            ).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
+            out.push({
+                pointIndex: out.length,
+                time,
+                altitude: Math.round(pt.altitudeMsl),
+                groundSpeed: Math.round(pt.groundSpeed),
+                windSpeed: pt.windSpeed,
+                windDirection: pt.windDirection,
+                heading: pt.heading,
+                oat: pt.oat,
+                tat: pt.tat,
+                visibility: pt.visibility,
+            });
+        }
+
+        return out;
     }, [activeFlight?.telemetryPoints, activeFlight?.telemetryPoints?.length, zoomTimeRange]);
 
     // Map controls & layer data
@@ -787,14 +820,47 @@ export const Overview: React.FC = () => {
         setTimeout(() => setCopiedKey(null), 2000);
     };
 
-    // Flight path coordinates (spatially thinned for smooth Leaflet Polyline rendering)
+    // Flight path coordinates (incrementally thinned for smooth Leaflet Polyline rendering)
+    const flightPathCacheRef = useRef<{
+        flightId: string | undefined;
+        lastLen: number;
+        path: [number, number][];
+        lastLat: number;
+        lastLon: number;
+    }>({
+        flightId: undefined,
+        lastLen: 0,
+        path: [],
+        lastLat: 0,
+        lastLon: 0,
+    });
+
     const flightPath = useMemo<[number, number][]>(() => {
         const pts = activeFlight?.telemetryPoints;
-        if (!pts || pts.length === 0) return [];
-        const path: [number, number][] = [];
-        let lastLat = 0;
-        let lastLon = 0;
-        for (let i = 0; i < pts.length; i++) {
+        const flightId = activeFlight?.id;
+        if (!pts || pts.length === 0) {
+            flightPathCacheRef.current = {
+                flightId,
+                lastLen: 0,
+                path: [],
+                lastLat: 0,
+                lastLon: 0,
+            };
+            return [];
+        }
+
+        const cache = flightPathCacheRef.current;
+        if (cache.flightId !== flightId || pts.length < cache.lastLen) {
+            cache.flightId = flightId;
+            cache.lastLen = 0;
+            cache.path = [];
+            cache.lastLat = 0;
+            cache.lastLon = 0;
+        }
+
+        const nextPath =
+            cache.lastLen === pts.length ? cache.path : [...cache.path];
+        for (let i = cache.lastLen; i < pts.length; i++) {
             const p = pts[i];
             if (
                 typeof p.latitude !== "number" ||
@@ -807,18 +873,20 @@ export const Overview: React.FC = () => {
             }
             const isLast = i === pts.length - 1;
             if (
-                path.length === 0 ||
+                nextPath.length === 0 ||
                 isLast ||
-                Math.abs(p.latitude - lastLat) >= 0.0005 ||
-                Math.abs(p.longitude - lastLon) >= 0.0005
+                Math.abs(p.latitude - cache.lastLat) >= 0.0005 ||
+                Math.abs(p.longitude - cache.lastLon) >= 0.0005
             ) {
-                path.push([p.latitude, p.longitude]);
-                lastLat = p.latitude;
-                lastLon = p.longitude;
+                nextPath.push([p.latitude, p.longitude]);
+                cache.lastLat = p.latitude;
+                cache.lastLon = p.longitude;
             }
         }
-        return path;
-    }, [activeFlight?.telemetryPoints, activeFlight?.telemetryPoints?.length]);
+        cache.lastLen = pts.length;
+        cache.path = nextPath;
+        return nextPath;
+    }, [activeFlight?.id, activeFlight?.telemetryPoints, activeFlight?.telemetryPoints?.length]);
 
     const hasSimCoords =
         Boolean(currentTelemetry?.simConnected) &&

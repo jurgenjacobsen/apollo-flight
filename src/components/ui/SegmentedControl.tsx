@@ -12,6 +12,7 @@ export interface SegmentedControlProps<T extends string | number = string> {
     onChange: (value: T) => void;
     options: readonly SegmentedControlOption<T>[];
     ariaLabel?: string;
+    fullWidth?: boolean;
     className?: string;
     buttonClassName?: string;
 }
@@ -21,14 +22,22 @@ export function SegmentedControl<T extends string | number = string>({
     onChange,
     options,
     ariaLabel,
+    fullWidth = false,
     className = "",
     buttonClassName = "",
 }: SegmentedControlProps<T>) {
+    const layoutClass = fullWidth ? "grid w-full" : "inline-flex items-center";
+
     return (
         <div
             role="radiogroup"
             aria-label={ariaLabel}
-            className={`inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1 ${className}`.trim()}
+            style={
+                fullWidth
+                    ? { gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }
+                    : undefined
+            }
+            className={`${layoutClass} rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1 ${className}`.trim()}
         >
             {options.map((opt) => {
                 const isActive = value === opt.value;

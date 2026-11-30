@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { useFlightStore } from "../../store/flightStore";
 import { Select } from "../ui/Select";
 import { Checkbox } from "../ui/Checkbox";
+import { SegmentedControl } from "../ui/SegmentedControl";
 import {
     AircraftCategory,
     AirportTypePreference,
@@ -1261,56 +1262,31 @@ Recommended Altitudes: ${route.sectors.map((s, i) => `Leg ${i + 1}: ${formatFlig
                                 <div className="collapse-accordion-inner">
                                     <div className="space-y-2.5 pt-1">
                                         {/* Area Type Segmented Switcher */}
-                                        <div className="grid grid-cols-3 gap-1 bg-neutral-100 dark:bg-[#141414] p-0.5 rounded-sm border border-neutral-200 dark:border-geist-hairline">
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleSelectAreaType(
-                                                        "preset",
-                                                    )
-                                                }
-                                                className={`flex items-center justify-center gap-1.5 py-1 text-[11px] font-medium rounded-sm transition-colors ${
-                                                    areaType === "preset"
-                                                        ? "bg-white dark:bg-geist-surface text-neutral-900 dark:text-white shadow-xs font-semibold"
-                                                        : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-300"
-                                                }`}
-                                            >
-                                                <Globe2 className="w-3 h-3" />
-                                                <span>Preset</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleSelectAreaType(
-                                                        "circle",
-                                                    )
-                                                }
-                                                className={`flex items-center justify-center gap-1.5 py-1 text-[11px] font-medium rounded-sm transition-colors ${
-                                                    areaType === "circle"
-                                                        ? "bg-sky-600 text-white shadow-xs font-semibold"
-                                                        : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-300"
-                                                }`}
-                                            >
-                                                <CircleDot className="w-3 h-3" />
-                                                <span>Circle</span>
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    handleSelectAreaType(
-                                                        "polygon",
-                                                    )
-                                                }
-                                                className={`flex items-center justify-center gap-1.5 py-1 text-[11px] font-medium rounded-sm transition-colors ${
-                                                    areaType === "polygon"
-                                                        ? "bg-purple-600 text-white shadow-xs font-semibold"
-                                                        : "text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-300"
-                                                }`}
-                                            >
-                                                <Scan className="w-3 h-3" />
-                                                <span>Polygon</span>
-                                            </button>
-                                        </div>
+                                        <SegmentedControl
+                                            fullWidth
+                                            value={areaType}
+                                            onChange={handleSelectAreaType}
+                                            ariaLabel="Geographic area type"
+                                            className="dark:bg-[#141414] border-neutral-200"
+                                            buttonClassName="py-1 text-[11px] font-medium"
+                                            options={[
+                                                {
+                                                    value: "preset",
+                                                    label: "Preset",
+                                                    icon: <Globe2 className="w-3 h-3" />,
+                                                },
+                                                {
+                                                    value: "circle",
+                                                    label: "Circle",
+                                                    icon: <CircleDot className="w-3 h-3" />,
+                                                },
+                                                {
+                                                    value: "polygon",
+                                                    label: "Polygon",
+                                                    icon: <Scan className="w-3 h-3" />,
+                                                },
+                                            ]}
+                                        />
 
                                         {/* Preset Region Dropdown */}
                                         {areaType === "preset" && (
