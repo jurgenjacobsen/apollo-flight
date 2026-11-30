@@ -87,7 +87,6 @@ import {
     AirportProceduresResult,
 } from "../../types/navigraph";
 import { AircraftSelector } from "../route/AircraftSelector";
-import { ElevationProfileChart } from "../route/ElevationProfileChart";
 import { SectorAccordionList } from "../route/SectorAccordionList";
 import {
     CorridorMapPreview,
@@ -2541,9 +2540,6 @@ Recommended Altitudes: ${route.sectors.map((s, i) => `Leg ${i + 1}: ${formatFlig
                                 handleDeletePolygonVertex={handleDeletePolygonVertex}
                                 handleAddPolygonVertexAt={handleInsertVertexAtIndex}
                             />
-
-                            {/* Terrain Clearance & MORA Profile */}
-                            <ElevationProfileChart route={route} />
 
                             {/* Sector Flight Dispatch Table */}
                             <SectorAccordionList
