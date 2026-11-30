@@ -1,7 +1,7 @@
 <div align="left">
   <h1><img src="public/Icon.png" alt="Apollo Flight Logo" width="44" height="44" align="absmiddle" /> Apollo Flight</h1>
   <p>
-    <strong>Offline-first flight tracking, telemetry analysis, EFB companion, and IFR procedural trainer for Microsoft Flight Simulator 2020 &amp; 2024.</strong>
+    <strong>Offline-first flight tracking, telemetry analysis, route dispatch, and IFR procedural trainer for Microsoft Flight Simulator 2020 &amp; 2024.</strong>
   </p>
   <p>
     <img src="https://img.shields.io/badge/version-0.0.6-blue.svg" alt="Version 0.0.6" />
@@ -14,7 +14,7 @@
 
 ---
 
-Built with **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **SQLite (WAL)**, Apollo Flight interfaces directly with Microsoft Flight Simulator via **FSUIPC7** shared-memory IPC—delivering zero-cloud-dependency flight logging, high-frequency landing physics, voice-driven checklists, and a local Wi-Fi Electronic Flight Bag (EFB).
+Built with **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **SQLite (WAL)**, Apollo Flight interfaces directly with Microsoft Flight Simulator via **FSUIPC7** shared-memory IPC—delivering zero-cloud-dependency flight logging, high-frequency landing physics, and voice-driven checklists.
 
 ---
 
@@ -39,9 +39,6 @@ Built with **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **SQLite (W
 - **Hands-Free Voice Checklists (Virtual Co-Pilot)**
   - Offline Rust-backed **Vosk** speech-to-text (`STT`) paired with Web Speech `TTS` and synthesized cockpit chimes—challenge, respond, and advance checklists completely hands-free.
 
-- **Local Wi-Fi EFB Companion**
-  - Embedded **Axum** HTTP/WebSocket server streams live HUD telemetry, route scratchpads, checklists, and IFR instruments to any tablet or phone on your local network via QR code pairing.
-
 - **Intelligent Route Dispatch, Terrain MORA & SimBrief/Navigraph**
   - Multi-sector procedural route generator with runway length/surface filtering, corridor Minimum Safe Altitude (`1,000 ft` flat / `2,000 ft` mountainous terrain clearance), and ICAO semi-circular IFR cruising levels.
   - Supports SimBrief OFP dispatch imports and Navigraph AIRAC integration.
@@ -60,7 +57,7 @@ Built with **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **SQLite (W
 | **Desktop Shell** | [Tauri v2](https://v2.tauri.app/), Rust 2021, `tauri-plugin-shell`, `tauri-plugin-updater` |
 | **Frontend** | [React 19](https://react.dev/), [TypeScript 5.7](https://www.typescriptlang.org/), [Vite 6](https://vite.dev/), [Zustand](https://github.com/pmndrs/zustand) |
 | **UI & Visualization** | [Tailwind CSS](https://tailwindcss.com/), [Geist](https://vercel.com/font), [Lucide React](https://lucide.dev/), [Leaflet](https://leafletjs.com/), [Recharts](https://recharts.org/) |
-| **Backend Services** | [rusqlite](https://github.com/rusqlite/rusqlite) (bundled SQLite WAL), [Axum](https://github.com/tokio-rs/axum) (EFB WebSocket server), Vosk STT |
+| **Backend Services** | [rusqlite](https://github.com/rusqlite/rusqlite) (bundled SQLite WAL), Vosk STT |
 | **Simulator Bridge** | [FSUIPC7](http://www.fsuipc.com/) via Windows shared-memory IPC (`fsuipc` crate) |
 | **Testing & Tooling** | [Vitest](https://vitest.dev/), [React Testing Library](https://testing-library.com/), Cargo `#[test]`, ESLint, Prettier |
 
@@ -71,8 +68,8 @@ Built with **Tauri v2**, **Rust**, **React 19**, **TypeScript**, and **SQLite (W
 ```text
 apollo-flight/
 ├── src/                        # React 19 + TypeScript frontend
-│   ├── components/             # Views, modals, EFB companion, route & debrief UI
-│   ├── services/               # Route generator, terrain MORA, SimBrief, Navigraph, EFB
+│   ├── components/             # Views, modals, route & debrief UI
+│   ├── services/               # Route generator, terrain MORA, SimBrief, Navigraph
 │   ├── store/                  # Zustand state store & flight state machine
 │   ├── utils/                  # Touchdown physics, weather units, formatters, IPC
 │   └── test/                   # Vitest + jsdom setup
@@ -81,7 +78,6 @@ apollo-flight/
 │       ├── commands/           # Tauri IPC command handlers
 │       ├── db/                 # SQLite migrations, logbook, telemetry RDP, OurAirports
 │       ├── fsuipc.rs           # FlightDataProvider, FsuipcConversions, MockProvider
-│       ├── efb.rs              # Embedded Axum HTTP/WebSocket EFB server
 │       └── speech.rs           # Offline Vosk speech recognition engine
 ├── scripts/                    # Repository automation (version synchronization)
 ├── docs-dev/                   # Technical specs, architecture plans & V1 tracker

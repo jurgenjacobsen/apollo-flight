@@ -1,7 +1,7 @@
 # Product Specification & Architecture Document: Apollo Flight (MSFS Companion & IFR Trainer)
 
 ## 1. System Overview
-**Apollo Flight** (from the Apollo flight application suite) is an offline-first desktop application designed for Microsoft Flight Simulator 2020 & 2024. It interfaces with the simulator via **FSUIPC7**, logs high-fidelity flight telemetry into an embedded SQLite database architecture (`logbook.db` and `navdata.db`), renders flights and visited destinations on interactive high-resolution satellite maps (ArcGIS World Imagery), provides deep touchdown analysis with oleo-pneumatic G-force load factor physics and crosswind/sideslip decomposition, features a realistic procedural Route & Multi-Sector Dispatch Generator with terrain-aware minimum safe altitude (MSA) clamping, offers an interactive IFR Navigation and Holding Pattern procedural trainer, serves an Electronic Flight Bag (EFB) companion web application over local Wi-Fi, provides an aircraft checklists flow engine, indexes flight briefings and SOP documentation (Markdown & PDF), and includes a gamified Pilot Profile with fleet statistics and achievement badges.
+**Apollo Flight** (from the Apollo flight application suite) is an offline-first desktop application designed for Microsoft Flight Simulator 2020 & 2024. It interfaces with the simulator via **FSUIPC7**, logs high-fidelity flight telemetry into an embedded SQLite database architecture (`logbook.db` and `navdata.db`), renders flights and visited destinations on interactive high-resolution satellite maps (ArcGIS World Imagery), provides deep touchdown analysis with oleo-pneumatic G-force load factor physics and crosswind/sideslip decomposition, features a realistic procedural Route & Multi-Sector Dispatch Generator with terrain-aware minimum safe altitude (MSA) clamping, offers an interactive IFR Navigation and Holding Pattern procedural trainer, provides an aircraft checklists flow engine, indexes flight briefings and SOP documentation (Markdown & PDF), and includes a gamified Pilot Profile with fleet statistics and achievement badges.
 
 ---
 
@@ -16,8 +16,7 @@
   - *Automated Partitioning:* Automatically migrates and splits legacy single-file `aerotrack.db` into `logbook.db` and `navdata.db` upon launch.
 - **Offline Speech Recognition (STT):** Embedded `libvosk.dll` + `vosk-model-small-en-us-0.15` (`src-tauri/src/speech.rs`) for 100% offline hands-free checklist recognition.
 - **SimBrief & Navigraph Integration:** PKCE OAuth 2.0 authentication and local AIRAC/procedure queries (`navigraph_auth.rs`, `navigraph_airac.rs`, `navigraph_procedures.rs`).
-- **Embedded EFB Web Server:** Lightweight asynchronous HTTP & WebSocket server built with `tokio` and `axum`, running on a configurable dynamic port (default 24820; random range 24000–29999).
-- **Async Runtime:** `tokio` for background provider polling, EFB WebSocket broadcasting, and non-blocking database operations.
+- **Async Runtime:** `tokio` for background provider polling and non-blocking database operations.
 - **Native OS Dialogs:** Native Explorer save dialogs for multi-format flight track exports (GPX, KML, GeoJSON, CSV, JSON).
 - **Backward Compatibility:** Non-destructive additive migrations (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN`), graceful payload degradation, and automated legacy data backfills.
 
@@ -366,14 +365,8 @@ A unified pilot career dashboard organized into 4 primary sub-tabs:
 
 ---
 
-### Module 5: Electronic Flight Bag (EFB) Companion
-Embedded local Wi-Fi companion served by the Rust Axum web server:
-- **Device Pairing:** Desktop EFB view displays LAN IP, dynamic URL, and high-contrast QR code for instant tablet connection.
-- **Mobile Responsive HUD (`EfbHudView.tsx`):**
-  - Live ArcGIS satellite moving map with aircraft marker, heading rotation, and track trail.
-  - Real-time KPI ribbons: Speed (IAS/TAS/GS), Altitude (MSL/AGL), Heading, Vertical Speed, Wind & Crosswind, and Atmosphere (OAT & Visibility formatted to user preferences).
-  - Screen Wake Lock API integration to prevent tablet screen sleep.
-- **OFP Tracker & Clearances Scratchpad:** Synchronized flight plan legs, ATC clearance scratchpad (Squawk, Altimeter, Runway, Heading, Altitude), and interactive flow checklists.
+### Module 5: Electronic Flight Bag (EFB) Companion *(Deferred)*
+Removed from the MVP codebase; see [EFB_SPEC.md](./EFB_SPEC.md) for the full baseline and planned V2 specification (including finger/stylus scratchpad drawing).
 
 ---
 
@@ -402,11 +395,10 @@ Redesigned with a master-detail sub-sidebar navigation deck and dedicated sectio
 1. **General & Units:** Close to system tray toggle, dark/light theme, measurement unit selectors (Weight: lbs/kg, Visibility: SM/m-km, Wind Speed: kt/mps, Temperature: °C/°F), and Live Air Traffic Network selector (`Off`, `VATSIM`, `IVAO`, `PilotEdge`).
 2. **Recording Rules:** Auto-start recording triggers, detailed telemetry toggle, touchdown notification mode/position/duration, and flight stop rollout safeguards.
 3. **Datasets & Airports:** Global aerodromes database status, runway dimensions cache, and in-app OurAirports live synchronization.
-4. **EFB Companion:** Server mode (Off / On / Auto), dynamic listening port with randomizer, LAN URL, and QR code pairing drawer.
-5. **Documentation:** Custom indexed directories list, folder picker dialog, manual directory entry, and live file watching switch.
-6. **Checklists & Voice:** Microphone permission, input/output audio device selection, Always On vs. Push-to-Talk (PTT) keybinding, and live Vosk speech test checklist.
-7. **Backup & Export:** Logbook page size selector (25, 50, 100), full/partial Apollo JSON bundle export, JSON import modal, and Recycle Bin quick-access.
-8. **About & Runtime:** Core application version, FSUIPC7 bridge connection diagnostics, integrated software update checker and installer, and MIT open-source license.
+4. **Documentation:** Custom indexed directories list, folder picker dialog, manual directory entry, and live file watching switch.
+5. **Checklists & Voice:** Microphone permission, input/output audio device selection, Always On vs. Push-to-Talk (PTT) keybinding, and live Vosk speech test checklist.
+6. **Backup & Export:** Logbook page size selector (25, 50, 100), full/partial Apollo JSON bundle export, JSON import modal, and Recycle Bin quick-access.
+7. **About & Runtime:** Core application version, FSUIPC7 bridge connection diagnostics, integrated software update checker and installer, and MIT open-source license.
 
 ---
 
@@ -432,7 +424,7 @@ Redesigned with a master-detail sub-sidebar navigation deck and dedicated sectio
 - [x] **Phase 10:** Saved flight pagination, route sector drawer inspector, and airport proximity detection.
 - [x] **Phase 11:** Apollo backup and restore bundles (JSON), segmented export/import, and 30-day Recycle Bin.
 - [x] **Phase 12:** Detailed environmental telemetry recording (wind vectors, OAT/TAT, visibility, cruise wind averaging).
-- [x] **Phase 13:** EFB WiFi Companion (Axum HTTP/WebSocket server, QR pairing, live HUD, tablet moving map).
+- [ ] **Phase 13:** EFB WiFi Companion *(deferred from MVP; see [EFB_SPEC.md](./EFB_SPEC.md))*.
 - [x] **Phase 14:** Cockpit Overview dashboard (`Overview.tsx`) with live METAR/TAF weather integration.
 - [x] **Phase 15:** Aircraft Checklists SOP flow cards (`ChecklistsView.tsx`) with active aircraft matching.
 - [x] **Phase 16:** Documentation reader (`DocumentationView.tsx`) for Markdown and PDF with live folder indexing.
@@ -451,6 +443,6 @@ Redesigned with a master-detail sub-sidebar navigation deck and dedicated sectio
   - [x] Offline Voice Recognition for Checklists (Vosk STT + Web Speech TTS — see [VOICE_CHECKLISTS_SPEC.md](VOICE_CHECKLISTS_SPEC.md)).
   - [x] Adaptable Live Air Traffic ingestion harness (`VATSIM`, `IVAO`, `PilotEdge` JSON feeds) + Settings configuration.
 - [ ] **Remaining Post-V1 Roadmap:**
-  - [ ] Live Air Traffic map/EFB target rendering & native SimConnect provider (`SimConnectProvider`).
+  - [ ] Live Air Traffic map target rendering & native SimConnect provider (`SimConnectProvider`).
   - [ ] Takeoff & Landing Performance Calculator (TOLD).
   - [ ] Optional cloud sync alignment (PostgreSQL / Supabase) for multi-workstation pilot profiles.
