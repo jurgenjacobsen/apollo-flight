@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::time::Duration;
-use tauri::{AppHandle, Emitter};
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Emitter, Manager};
 use chrono::Utc;
 
 pub static IS_CONNECTED_TO_SIM: AtomicBool = AtomicBool::new(false);
@@ -312,8 +312,10 @@ pub mod win {
         };
 
         let heading_deg = (FsuipcConversions::parse_heading(raw_heading) + 360.0) % 360.0;
-        let pitch_deg = FsuipcConversions::parse_angle_32(raw_pitch);
-        let bank_deg = FsuipcConversions::parse_angle_32(raw_bank);
+        // FSUIPC 0x0578 is +ve down / -ve up; 0x057C is +ve right / -ve left.
+        // Negate both to match UI/SimConnect convention (+pitch = Up, +bank = Left).
+        let pitch_deg = -FsuipcConversions::parse_angle_32(raw_pitch);
+        let bank_deg = -FsuipcConversions::parse_angle_32(raw_bank);
         let engine_combustion_mask: u8 = (if raw_eng1_comb != 0 { 1 } else { 0 })
             | (if raw_eng2_comb != 0 { 2 } else { 0 })
             | (if raw_eng3_comb != 0 { 4 } else { 0 })
@@ -458,11 +460,25 @@ pub fn start_telemetry_provider_loop<P: FlightDataProvider + 'static>(
             }
 
             // Connected poll loop
+            let mut last_ui_emit: Option<Instant> = None;
             while is_running.load(Ordering::SeqCst) && provider.is_connected() {
                 match provider.poll_telemetry() {
                     Ok(packet) => {
-                        let _ = app.emit("fsuipc-telemetry", &packet);
                         crate::efb::update_telemetry(&packet);
+
+                        let is_minimized = app
+                            .get_webview_window("main")
+                            .and_then(|w| w.is_minimized().ok())
+                            .unwrap_or(false);
+                        let should_emit_ui = !is_minimized
+                            || last_ui_emit
+                                .map(|t| t.elapsed() >= Duration::from_millis(1000))
+                                .unwrap_or(true);
+
+                        if should_emit_ui {
+                            let _ = app.emit("fsuipc-telemetry", &packet);
+                            last_ui_emit = Some(Instant::now());
+                        }
 
                         let sleep_ms = calculate_dynamic_sleep_ms(&packet);
                         std::thread::sleep(Duration::from_millis(sleep_ms));

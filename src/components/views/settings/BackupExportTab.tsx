@@ -16,7 +16,8 @@ interface BackupExportTabProps {
 }
 
 export const BackupExportTab: React.FC<BackupExportTabProps> = ({ onOpenImportModal }) => {
-    const { exportDataBundle, setActiveView } = useFlightStore();
+    const exportDataBundle = useFlightStore((s) => s.exportDataBundle);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
 
     const [includeTelemetryExport, setIncludeTelemetryExport] = useState(true);
     const [isExporting, setIsExporting] = useState(false);

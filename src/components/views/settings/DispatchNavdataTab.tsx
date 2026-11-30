@@ -7,14 +7,12 @@ interface DispatchNavdataTabProps {
 }
 
 export const DispatchNavdataTab: React.FC<DispatchNavdataTabProps> = ({ notifySaved }) => {
-    const {
-        airportsCount,
-        isSyncingAirports,
-        syncProgress,
-        activeFlight,
-        syncOurAirports,
-        lastSyncMessage,
-    } = useFlightStore();
+    const airportsCount = useFlightStore((s) => s.airportsCount);
+    const isSyncingAirports = useFlightStore((s) => s.isSyncingAirports);
+    const syncProgress = useFlightStore((s) => s.syncProgress);
+    const activeFlight = useFlightStore((s) => s.activeFlight);
+    const syncOurAirports = useFlightStore((s) => s.syncOurAirports);
+    const lastSyncMessage = useFlightStore((s) => s.lastSyncMessage);
 
     const handleSyncAirports = async () => {
         await syncOurAirports();

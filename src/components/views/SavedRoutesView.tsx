@@ -78,18 +78,16 @@ const DEFAULT_SAVED_ROUTES_COLUMNS: ColumnDefinition[] = [
 ];
 
 export const SavedRoutesView: React.FC = () => {
-    const {
-        savedRoutes,
-        fetchSavedRoutes,
-        currentTelemetry,
-        startManualFlight,
-        setActiveView,
-        toggleRouteFavorite,
-        updateRouteStatus,
-        deleteSavedRoute,
-        pageSize,
-        setPageSize,
-    } = useFlightStore();
+    const savedRoutes = useFlightStore((s) => s.savedRoutes);
+    const fetchSavedRoutes = useFlightStore((s) => s.fetchSavedRoutes);
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const startManualFlight = useFlightStore((s) => s.startManualFlight);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const toggleRouteFavorite = useFlightStore((s) => s.toggleRouteFavorite);
+    const updateRouteStatus = useFlightStore((s) => s.updateRouteStatus);
+    const deleteSavedRoute = useFlightStore((s) => s.deleteSavedRoute);
+    const pageSize = useFlightStore((s) => s.pageSize);
+    const setPageSize = useFlightStore((s) => s.setPageSize);
 
     useEffect(() => {
         fetchSavedRoutes();

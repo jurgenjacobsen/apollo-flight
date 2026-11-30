@@ -13,12 +13,10 @@ import {
 } from "lucide-react";
 
 export const TouchdownFlyoutBanner: React.FC = () => {
-    const {
-        latestTouchdown,
-        showTouchdownBanner,
-        dismissTouchdownBanner,
-        windSpeedUnit,
-    } = useFlightStore();
+    const latestTouchdown = useFlightStore((s) => s.latestTouchdown);
+    const showTouchdownBanner = useFlightStore((s) => s.showTouchdownBanner);
+    const dismissTouchdownBanner = useFlightStore((s) => s.dismissTouchdownBanner);
+    const windSpeedUnit = useFlightStore((s) => s.windSpeedUnit);
 
     // Auto-dismiss after 12 seconds
     useEffect(() => {

@@ -58,7 +58,7 @@ export const RouteEditModal: React.FC<RouteEditModalProps> = ({
     routeToEdit,
     onSaved,
 }) => {
-    const { saveRoute } = useFlightStore();
+    const saveRoute = useFlightStore((s) => s.saveRoute);
 
     const isEditing = Boolean(routeToEdit);
 

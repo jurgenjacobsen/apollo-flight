@@ -33,17 +33,9 @@ import { ApolloExportBundle } from "./types/flight";
 
 export const App: React.FC = () => {
     const theme = useFlightStore((s) => s.theme);
-    const {
-        activeView,
-        currentTelemetry,
-        activeFlight,
-        airportsCount,
-        isSyncingAirports,
-        syncOurAirports,
-        lastSyncMessage,
-        showOnboarding,
-        setShowOnboarding,
-    } = useFlightStore();
+    const activeView = useFlightStore((s) => s.activeView);
+    const showOnboarding = useFlightStore((s) => s.showOnboarding);
+    const setShowOnboarding = useFlightStore((s) => s.setShowOnboarding);
 
     const [isImportModalOpen, setIsImportModalOpen] = React.useState(false);
     const [droppedBundle, setDroppedBundle] =

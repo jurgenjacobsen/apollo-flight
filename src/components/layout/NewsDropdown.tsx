@@ -161,13 +161,11 @@ export const NewsDropdown: React.FC<NewsDropdownProps> = ({
     const dropdownRef = useRef<HTMLDivElement>(null);
     const changelog = (rawChangelog as ChangelogItem[]) || [];
 
-    const {
-        availableUpdate,
-        isInstallingUpdate,
-        downloadProgress,
-        installUpdate,
-        setActiveView,
-    } = useFlightStore();
+    const availableUpdate = useFlightStore((s) => s.availableUpdate);
+    const isInstallingUpdate = useFlightStore((s) => s.isInstallingUpdate);
+    const downloadProgress = useFlightStore((s) => s.downloadProgress);
+    const installUpdate = useFlightStore((s) => s.installUpdate);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
 
     const [isUpdateExpanded, setIsUpdateExpanded] = useState(false);
 

@@ -8,16 +8,14 @@ interface MeasurementUnitsTabProps {
 export const MeasurementUnitsTab: React.FC<MeasurementUnitsTabProps> = ({
     notifySaved,
 }) => {
-    const {
-        weightUnit,
-        setWeightUnit,
-        visibilityUnit,
-        setVisibilityUnit,
-        windSpeedUnit,
-        setWindSpeedUnit,
-        temperatureUnit,
-        setTemperatureUnit,
-    } = useFlightStore();
+    const weightUnit = useFlightStore((s) => s.weightUnit);
+    const setWeightUnit = useFlightStore((s) => s.setWeightUnit);
+    const visibilityUnit = useFlightStore((s) => s.visibilityUnit);
+    const setVisibilityUnit = useFlightStore((s) => s.setVisibilityUnit);
+    const windSpeedUnit = useFlightStore((s) => s.windSpeedUnit);
+    const setWindSpeedUnit = useFlightStore((s) => s.setWindSpeedUnit);
+    const temperatureUnit = useFlightStore((s) => s.temperatureUnit);
+    const setTemperatureUnit = useFlightStore((s) => s.setTemperatureUnit);
 
     return (
         <div className="space-y-4">

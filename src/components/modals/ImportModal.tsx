@@ -29,15 +29,13 @@ export const ImportModal: React.FC<ImportModalProps> = ({
     onClose,
     initialBundle,
 }) => {
-    const {
-        flights,
-        savedRoutes,
-        importDataBundle,
-        theme,
-        closeToTray,
-        autoStartRecording,
-        pageSize,
-    } = useFlightStore();
+    const flights = useFlightStore((s) => s.flights);
+    const savedRoutes = useFlightStore((s) => s.savedRoutes);
+    const importDataBundle = useFlightStore((s) => s.importDataBundle);
+    const theme = useFlightStore((s) => s.theme);
+    const closeToTray = useFlightStore((s) => s.closeToTray);
+    const autoStartRecording = useFlightStore((s) => s.autoStartRecording);
+    const pageSize = useFlightStore((s) => s.pageSize);
 
     const [bundle, setBundle] = useState<ApolloExportBundle | null>(
         initialBundle || null,

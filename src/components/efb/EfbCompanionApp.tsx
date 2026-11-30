@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useEfbStore } from "../../store/efbStore";
 import { useFlightStore } from "../../store/flightStore";
-import { useSmoothedTelemetry } from "../../hooks/useSmoothedTelemetry";
 import { EfbHudView } from "./EfbHudView";
 import { EfbRouteView } from "./EfbRouteView";
 import { EfbIfrView } from "./EfbIfrView";
@@ -45,8 +44,10 @@ export const EfbCompanionApp: React.FC<EfbCompanionAppProps> = ({
         releaseWakeLock,
     } = useEfbStore();
 
-    const { currentTelemetry: rawTelemetry, updateTelemetry, theme, toggleTheme } = useFlightStore();
-    const currentTelemetry = useSmoothedTelemetry(rawTelemetry);
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const updateTelemetry = useFlightStore((s) => s.updateTelemetry);
+    const theme = useFlightStore((s) => s.theme);
+    const toggleTheme = useFlightStore((s) => s.toggleTheme);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const wsClientRef = useRef<EfbWebSocketClient | null>(null);

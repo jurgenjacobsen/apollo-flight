@@ -131,23 +131,21 @@ const POPULAR_COUNTRIES = [
 ];
 
 export const NewRouteView: React.FC = () => {
-    const {
-        currentTelemetry,
-        startManualFlight,
-        setActiveView,
-        theme,
-        nearestAirport,
-        fetchNearestAirport,
-        saveRoute,
-        deleteSavedRoute,
-        savedRoutes,
-        currentGeneratedRoute,
-        setCurrentGeneratedRoute,
-        lengthUnit,
-        simbriefUsername,
-        setSimbriefUsername,
-        setLatestOfp,
-    } = useFlightStore();
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const startManualFlight = useFlightStore((s) => s.startManualFlight);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const theme = useFlightStore((s) => s.theme);
+    const nearestAirport = useFlightStore((s) => s.nearestAirport);
+    const fetchNearestAirport = useFlightStore((s) => s.fetchNearestAirport);
+    const saveRoute = useFlightStore((s) => s.saveRoute);
+    const deleteSavedRoute = useFlightStore((s) => s.deleteSavedRoute);
+    const savedRoutes = useFlightStore((s) => s.savedRoutes);
+    const currentGeneratedRoute = useFlightStore((s) => s.currentGeneratedRoute);
+    const setCurrentGeneratedRoute = useFlightStore((s) => s.setCurrentGeneratedRoute);
+    const lengthUnit = useFlightStore((s) => s.lengthUnit);
+    const simbriefUsername = useFlightStore((s) => s.simbriefUsername);
+    const setSimbriefUsername = useFlightStore((s) => s.setSimbriefUsername);
+    const setLatestOfp = useFlightStore((s) => s.setLatestOfp);
 
     // Length unit alias for runway calculations
     const runwayUnit = lengthUnit;

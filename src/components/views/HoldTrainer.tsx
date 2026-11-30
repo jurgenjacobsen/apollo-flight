@@ -12,7 +12,9 @@ import {
 } from "lucide-react";
 
 export const HoldTrainer: React.FC = () => {
-    const { currentTelemetry, activeFlight, theme } = useFlightStore();
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const activeFlight = useFlightStore((s) => s.activeFlight);
+    const theme = useFlightStore((s) => s.theme);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     const [mode, setMode] = useState<"LIVE" | "PRACTICE">(() =>

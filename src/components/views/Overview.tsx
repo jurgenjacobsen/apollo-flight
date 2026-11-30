@@ -14,7 +14,7 @@ import {
     useFlightStore,
     safeInvoke,
 } from "../../store/flightStore";
-import { useSmoothedTelemetry } from "../../hooks/useSmoothedTelemetry";
+import { useShallow } from "zustand/react/shallow";
 import { formatPitchParts, formatRollParts } from "../../utils/flightFormatters";
 import { Airport, Runway } from "../../types/flight";
 import { LiveTrafficAircraft, LiveTrafficSource } from "../../types/traffic";
@@ -145,8 +145,19 @@ const MapFollowController: React.FC<{
     lat: number;
     lon: number;
     isFollow: boolean;
-}> = ({ lat, lon, isFollow }) => {
+    onUserDrag?: () => void;
+}> = ({ lat, lon, isFollow, onUserDrag }) => {
     const map = useMap();
+
+    useEffect(() => {
+        if (!onUserDrag) return;
+        const handleDragStart = () => onUserDrag();
+        map.on("dragstart", handleDragStart);
+        return () => {
+            map.off("dragstart", handleDragStart);
+        };
+    }, [map, onUserDrag]);
+
     useEffect(() => {
         if (
             isFollow &&
@@ -164,7 +175,13 @@ const MapFollowController: React.FC<{
                     container.clientWidth > 0 &&
                     container.clientHeight > 0
                 ) {
-                    map.panTo([lat, lon], { animate: false });
+                    const center = map.getCenter();
+                    if (
+                        Math.abs(center.lat - lat) > 0.00005 ||
+                        Math.abs(center.lng - lon) > 0.00005
+                    ) {
+                        map.panTo([lat, lon], { animate: false });
+                    }
                 }
             } catch {}
         }
@@ -308,21 +325,40 @@ interface AviationWeather {
     fetchedAt: string;
 }
 
+async function fetchWithTimeout(url: string, timeoutMs = 5000): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
 async function fetchWeatherString(
     endpoint: "metar" | "taf",
     icao: string,
 ): Promise<string | null> {
+    // 1. Native Tauri reqwest fetch (avoids webview CORS and third-party proxies)
+    const nativeTxt = await safeInvoke<string>("fetch_aviation_weather", {
+        endpoint,
+        icao,
+    });
+    if (nativeTxt && nativeTxt.trim()) {
+        return nativeTxt.trim();
+    }
+
     const directUrl = `https://aviationweather.gov/api/data/${endpoint}?ids=${encodeURIComponent(icao)}&format=raw`;
     const localProxyUrl = `/api/awc/data/${endpoint}?ids=${encodeURIComponent(icao)}&format=raw`;
 
-    // 1. Local Vite Proxy (avoids CORS issues during local development)
+    // 2. Local Vite Proxy (browser dev mode)
     if (
         typeof window !== "undefined" &&
         (window.location.hostname === "localhost" ||
             window.location.hostname === "127.0.0.1")
     ) {
         try {
-            const res = await fetch(localProxyUrl);
+            const res = await fetchWithTimeout(localProxyUrl);
             if (res.ok) {
                 const txt = (await res.text()).trim();
                 if (txt && !txt.startsWith("<!DOCTYPE") && !txt.startsWith("<html")) {
@@ -332,32 +368,9 @@ async function fetchWeatherString(
         } catch {}
     }
 
-    // 2. Direct fetch (native runtime or allowed origin)
+    // 3. Direct browser fetch fallback
     try {
-        const res = await fetch(directUrl);
-        if (res.ok) {
-            const txt = (await res.text()).trim();
-            if (txt && !txt.startsWith("<!DOCTYPE") && !txt.startsWith("<html")) {
-                return txt;
-            }
-        }
-    } catch {}
-
-    // 3. Resilient CORS proxy fallback
-    try {
-        const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(directUrl)}`;
-        const res = await fetch(proxyUrl);
-        if (res.ok) {
-            const txt = (await res.text()).trim();
-            if (txt && !txt.startsWith("<!DOCTYPE") && !txt.startsWith("<html")) {
-                return txt;
-            }
-        }
-    } catch {}
-
-    try {
-        const proxyUrl2 = `https://api.allorigins.win/raw?url=${encodeURIComponent(directUrl)}`;
-        const res = await fetch(proxyUrl2);
+        const res = await fetchWithTimeout(directUrl);
         if (res.ok) {
             const txt = (await res.text()).trim();
             if (txt && !txt.startsWith("<!DOCTYPE") && !txt.startsWith("<html")) {
@@ -476,11 +489,13 @@ const AirportPopupContent: React.FC<{
     );
 };
 
+let cachedAllAirports: Airport[] | null = null;
+
 // --- Main Overview Component ---
 
 export const Overview: React.FC = () => {
     const {
-        currentTelemetry: rawTelemetry,
+        currentTelemetry,
         activeFlight,
         flightStage,
         startManualFlight,
@@ -489,7 +504,6 @@ export const Overview: React.FC = () => {
         setShowEndFlightPrompt,
         detectedMultiSectorRoute,
         nearestAirport,
-        fetchNearestAirport,
         autoStartRecording,
         setAutoStartRecording,
         theme,
@@ -501,8 +515,30 @@ export const Overview: React.FC = () => {
         liveTrafficNetwork,
         setLiveTrafficNetwork,
         devShowTestAircraftOnMap,
-    } = useFlightStore();
-    const currentTelemetry = useSmoothedTelemetry(rawTelemetry);
+    } = useFlightStore(
+        useShallow((s) => ({
+            currentTelemetry: s.currentTelemetry,
+            activeFlight: s.activeFlight,
+            flightStage: s.flightStage,
+            startManualFlight: s.startManualFlight,
+            endActiveFlight: s.endActiveFlight,
+            showEndFlightPrompt: s.showEndFlightPrompt,
+            setShowEndFlightPrompt: s.setShowEndFlightPrompt,
+            detectedMultiSectorRoute: s.detectedMultiSectorRoute,
+            nearestAirport: s.nearestAirport,
+            autoStartRecording: s.autoStartRecording,
+            setAutoStartRecording: s.setAutoStartRecording,
+            theme: s.theme,
+            lengthUnit: s.lengthUnit,
+            windSpeedUnit: s.windSpeedUnit,
+            temperatureUnit: s.temperatureUnit,
+            visibilityUnit: s.visibilityUnit,
+            setActiveView: s.setActiveView,
+            liveTrafficNetwork: s.liveTrafficNetwork,
+            setLiveTrafficNetwork: s.setLiveTrafficNetwork,
+            devShowTestAircraftOnMap: s.devShowTestAircraftOnMap,
+        })),
+    );
 
     const [zoomTimeRange, setZoomTimeRange] = useState<{
         start: number;
@@ -516,9 +552,21 @@ export const Overview: React.FC = () => {
         const pts = activeFlight?.telemetryPoints;
         if (!pts || pts.length === 0) return [];
 
-        const mapped = pts.map((pt, idx) => ({
+        const filtered = zoomTimeRange
+            ? pts.filter((pt) => {
+                  const ts = new Date(pt.timestamp).getTime();
+                  return ts >= zoomTimeRange.start && ts <= zoomTimeRange.end;
+              })
+            : pts;
+
+        return filtered.map((pt, idx) => ({
             pointIndex: idx,
-            time: pt.timestamp,
+            time: new Date(pt.timestamp).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
+            }),
             altitude: Math.round(pt.altitudeMsl),
             groundSpeed: Math.round(pt.groundSpeed),
             windSpeed: pt.windSpeed,
@@ -528,12 +576,6 @@ export const Overview: React.FC = () => {
             tat: pt.tat,
             visibility: pt.visibility,
         }));
-
-        if (!zoomTimeRange) return mapped;
-        return mapped.filter((p) => {
-            const ts = new Date(p.time).getTime();
-            return ts >= zoomTimeRange.start && ts <= zoomTimeRange.end;
-        });
     }, [activeFlight?.telemetryPoints, zoomTimeRange]);
 
     // Map controls & layer data
@@ -656,21 +698,17 @@ export const Overview: React.FC = () => {
             }
 
             try {
-                let apt = await safeInvoke<Airport>("get_airport", {
-                    icao: clean,
-                });
-                if (!apt) {
-                    apt =
-                        FALLBACK_AIRPORTS.find(
-                            (a) => a.icao.toUpperCase() === clean,
-                        ) || null;
-                }
+                const [fetchedApt, rwys] = await Promise.all([
+                    safeInvoke<Airport>("get_airport", { icao: clean }),
+                    safeInvoke<Runway[]>("get_airport_runways", { icao: clean }),
+                ]);
+                const apt =
+                    fetchedApt ||
+                    FALLBACK_AIRPORTS.find(
+                        (a) => a.icao.toUpperCase() === clean,
+                    ) ||
+                    null;
                 setSelectedAirportDetails(apt);
-
-                const rwys = await safeInvoke<Runway[]>(
-                    "get_airport_runways",
-                    { icao: clean },
-                );
                 setSelectedAirportRunways(rwys || []);
             } catch {
                 setSelectedAirportDetails(null);
@@ -682,23 +720,6 @@ export const Overview: React.FC = () => {
         [airportSearchIcao],
     );
 
-    // Nearest airport trigger
-    useEffect(() => {
-        if (
-            currentTelemetry.latitude !== 0 ||
-            currentTelemetry.longitude !== 0
-        ) {
-            fetchNearestAirport(
-                currentTelemetry.latitude,
-                currentTelemetry.longitude,
-            );
-        }
-    }, [
-        currentTelemetry.latitude,
-        currentTelemetry.longitude,
-        fetchNearestAirport,
-    ]);
-
     // Auto-load nearest airport into Airport Information if empty
     useEffect(() => {
         if (nearestAirport && !selectedAirportDetails) {
@@ -706,19 +727,24 @@ export const Overview: React.FC = () => {
         }
     }, [nearestAirport, selectedAirportDetails, handleSelectAirportInfo]);
 
-    // Load airports layer for the map when not recording
+    // Load airports layer for the map when not recording (cached across flight cycles)
+    const isRecording = Boolean(activeFlight);
     useEffect(() => {
         let isMounted = true;
-        if (!activeFlight) {
+        if (!isRecording) {
+            if (cachedAllAirports) {
+                setAllAirports(cachedAllAirports);
+                return;
+            }
             setIsLoadingAirports(true);
             safeInvoke<Airport[]>("get_all_airports")
                 .then((res) => {
                     if (isMounted) {
+                        const list = res && res.length > 0 ? res : FALLBACK_AIRPORTS;
                         if (res && res.length > 0) {
-                            setAllAirports(res);
-                        } else {
-                            setAllAirports(FALLBACK_AIRPORTS);
+                            cachedAllAirports = res;
                         }
+                        setAllAirports(list);
                         setIsLoadingAirports(false);
                     }
                 })
@@ -732,7 +758,7 @@ export const Overview: React.FC = () => {
         return () => {
             isMounted = false;
         };
-    }, [activeFlight]);
+    }, [isRecording]);
 
     // Weather search function
     const handleSearchWeather = useCallback(async (icaoToQuery?: string) => {
@@ -761,20 +787,38 @@ export const Overview: React.FC = () => {
         setTimeout(() => setCopiedKey(null), 2000);
     };
 
-    // Flight path coordinates
+    // Flight path coordinates (spatially thinned for smooth Leaflet Polyline rendering)
     const flightPath = useMemo<[number, number][]>(() => {
-        if (!activeFlight || !activeFlight.telemetryPoints) return [];
-        return activeFlight.telemetryPoints
-            .filter(
-                (p) =>
-                    typeof p.latitude === "number" &&
-                    !isNaN(p.latitude) &&
-                    typeof p.longitude === "number" &&
-                    !isNaN(p.longitude) &&
-                    (p.latitude !== 0 || p.longitude !== 0),
-            )
-            .map((p) => [p.latitude, p.longitude]);
-    }, [activeFlight]);
+        const pts = activeFlight?.telemetryPoints;
+        if (!pts || pts.length === 0) return [];
+        const path: [number, number][] = [];
+        let lastLat = 0;
+        let lastLon = 0;
+        for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (
+                typeof p.latitude !== "number" ||
+                isNaN(p.latitude) ||
+                typeof p.longitude !== "number" ||
+                isNaN(p.longitude) ||
+                (p.latitude === 0 && p.longitude === 0)
+            ) {
+                continue;
+            }
+            const isLast = i === pts.length - 1;
+            if (
+                path.length === 0 ||
+                isLast ||
+                Math.abs(p.latitude - lastLat) >= 0.0005 ||
+                Math.abs(p.longitude - lastLon) >= 0.0005
+            ) {
+                path.push([p.latitude, p.longitude]);
+                lastLat = p.latitude;
+                lastLon = p.longitude;
+            }
+        }
+        return path;
+    }, [activeFlight?.telemetryPoints]);
 
     const hasSimCoords =
         Boolean(currentTelemetry?.simConnected) &&
@@ -790,6 +834,15 @@ export const Overview: React.FC = () => {
     const userAircraftLat = hasSimCoords ? currentTelemetry.latitude : 47.2602;
     const userAircraftLon = hasSimCoords ? currentTelemetry.longitude : 11.344;
     const userAircraftHeading = hasSimCoords ? currentTelemetry.heading : 260;
+
+    const planeIcon = useMemo(
+        () => createPlaneIcon(Math.round(userAircraftHeading), theme === "dark"),
+        [Math.round(userAircraftHeading), theme],
+    );
+
+    const handleMapUserDrag = useCallback(() => {
+        setIsFollow(false);
+    }, []);
 
     const mapCenter: [number, number] = useMemo(() => {
         if (hasSimCoords) {
@@ -1333,55 +1386,6 @@ export const Overview: React.FC = () => {
                             </Tooltip>
                         </div>
 
-                        {/* Quick Lookup Pills */}
-                        {nearestAirport && (
-                            <div className="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-geist-muted">
-                                <span>Quick lookup:</span>
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        handleSelectAirportInfo(
-                                            nearestAirport.icao,
-                                            false,
-                                        )
-                                    }
-                                    className="font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                                >
-                                    {nearestAirport.icao} (Nearest)
-                                </button>
-                                {activeFlight && (
-                                    <>
-                                        <span>•</span>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleSelectAirportInfo(
-                                                    activeFlight.departureIcao,
-                                                    false,
-                                                )
-                                            }
-                                            className="font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                                        >
-                                            {activeFlight.departureIcao} (Departure)
-                                        </button>
-                                        <span>•</span>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleSelectAirportInfo(
-                                                    activeFlight.arrivalIcao,
-                                                    false,
-                                                )
-                                            }
-                                            className="font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                                        >
-                                            {activeFlight.arrivalIcao} (Arrival)
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        )}
-
                         {/* Airport Details Body */}
                         {airportDetailsLoading ? (
                             <div className="p-4 text-center rounded-sm bg-neutral-50 dark:bg-[#121212] border border-neutral-200 dark:border-geist-hairline text-xs text-neutral-500">
@@ -1489,6 +1493,53 @@ export const Overview: React.FC = () => {
                                 specs and runways.
                             </div>
                         )}
+
+                        {/* Quick Lookup Footer */}
+                        {nearestAirport && (
+                            <div className="pt-3 border-t border-neutral-200 dark:border-geist-hairline flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-500 dark:text-geist-muted">
+                                <span className="mr-0.5">Quick lookup:</span>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        handleSelectAirportInfo(
+                                            nearestAirport.icao,
+                                            false,
+                                        )
+                                    }
+                                    className="px-2 py-0.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-[#121212] dark:hover:bg-[#1e1e1e] border border-neutral-200 dark:border-geist-hairline font-mono text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                                >
+                                    {nearestAirport.icao} <span className="text-neutral-400 dark:text-geist-muted font-sans">Nearest</span>
+                                </button>
+                                {activeFlight && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleSelectAirportInfo(
+                                                    activeFlight.departureIcao,
+                                                    false,
+                                                )
+                                            }
+                                            className="px-2 py-0.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-[#121212] dark:hover:bg-[#1e1e1e] border border-neutral-200 dark:border-geist-hairline font-mono text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                                        >
+                                            {activeFlight.departureIcao} <span className="text-neutral-400 dark:text-geist-muted font-sans">Dep</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleSelectAirportInfo(
+                                                    activeFlight.arrivalIcao,
+                                                    false,
+                                                )
+                                            }
+                                            className="px-2 py-0.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-[#121212] dark:hover:bg-[#1e1e1e] border border-neutral-200 dark:border-geist-hairline font-mono text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                                        >
+                                            {activeFlight.arrivalIcao} <span className="text-neutral-400 dark:text-geist-muted font-sans">Arr</span>
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                     {/* Weather Information Section */}
@@ -1546,44 +1597,6 @@ export const Overview: React.FC = () => {
                                 </span>
                             </Tooltip>
                         </div>
-
-                        {/* Quick Airport Buttons */}
-                        {nearestAirport && (
-                            <div className="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-geist-muted">
-                                <span>Quick lookup:</span>
-                                <button
-                                    type="button"
-                                    onClick={() => handleSearchWeather(nearestAirport.icao)}
-                                    className="font-mono font-medium text-blue-600 dark:text-blue-400 hover:underline"
-                                >
-                                    {nearestAirport.icao} (Nearest)
-                                </button>
-                                {activeFlight && (
-                                    <>
-                                        <span>•</span>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleSearchWeather(activeFlight.departureIcao)
-                                            }
-                                            className="font-mono font-medium text-blue-600 dark:text-blue-400 hover:underline"
-                                        >
-                                            {activeFlight.departureIcao} (Departure)
-                                        </button>
-                                        <span>•</span>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                handleSearchWeather(activeFlight.arrivalIcao)
-                                            }
-                                            className="font-mono font-medium text-blue-600 dark:text-blue-400 hover:underline"
-                                        >
-                                            {activeFlight.arrivalIcao} (Arrival)
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                        )}
 
                         {/* Weather Results */}
                         {weatherError && (
@@ -1649,6 +1662,42 @@ export const Overview: React.FC = () => {
                                         {weatherData.taf || "No TAF forecast available for this aerodrome"}
                                     </pre>
                                 </div>
+                            </div>
+                        )}
+
+                        {/* Quick Lookup Footer */}
+                        {nearestAirport && (
+                            <div className="pt-3 border-t border-neutral-200 dark:border-geist-hairline flex flex-wrap items-center gap-1.5 text-[11px] text-neutral-500 dark:text-geist-muted">
+                                <span className="mr-0.5">Quick lookup:</span>
+                                <button
+                                    type="button"
+                                    onClick={() => handleSearchWeather(nearestAirport.icao)}
+                                    className="px-2 py-0.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-[#121212] dark:hover:bg-[#1e1e1e] border border-neutral-200 dark:border-geist-hairline font-mono text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                                >
+                                    {nearestAirport.icao} <span className="text-neutral-400 dark:text-geist-muted font-sans">Nearest</span>
+                                </button>
+                                {activeFlight && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleSearchWeather(activeFlight.departureIcao)
+                                            }
+                                            className="px-2 py-0.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-[#121212] dark:hover:bg-[#1e1e1e] border border-neutral-200 dark:border-geist-hairline font-mono text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                                        >
+                                            {activeFlight.departureIcao} <span className="text-neutral-400 dark:text-geist-muted font-sans">Dep</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                handleSearchWeather(activeFlight.arrivalIcao)
+                                            }
+                                            className="px-2 py-0.5 rounded-sm bg-neutral-100 hover:bg-neutral-200 dark:bg-[#121212] dark:hover:bg-[#1e1e1e] border border-neutral-200 dark:border-geist-hairline font-mono text-neutral-700 dark:text-neutral-300 transition-colors cursor-pointer"
+                                        >
+                                            {activeFlight.arrivalIcao} <span className="text-neutral-400 dark:text-geist-muted font-sans">Arr</span>
+                                        </button>
+                                    </>
+                                )}
                             </div>
                         )}
                     </div>
@@ -1771,10 +1820,7 @@ export const Overview: React.FC = () => {
                                             userAircraftLat,
                                             userAircraftLon,
                                         ]}
-                                        icon={createPlaneIcon(
-                                            userAircraftHeading,
-                                            theme === "dark",
-                                        )}
+                                        icon={planeIcon}
                                     />
                                 )}
 
@@ -1920,6 +1966,7 @@ export const Overview: React.FC = () => {
                                     lat={userAircraftLat}
                                     lon={userAircraftLon}
                                     isFollow={isFollow && showUserAircraft}
+                                    onUserDrag={handleMapUserDrag}
                                 />
 
                                 {/* Safe window resize invalidation & viewport tracking */}

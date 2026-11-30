@@ -30,7 +30,8 @@ interface LogFileInfo {
 }
 
 export const FeedbackView: React.FC = () => {
-    const { flights, savedRoutes } = useFlightStore();
+    const flights = useFlightStore((s) => s.flights);
+    const savedRoutes = useFlightStore((s) => s.savedRoutes);
 
     // Form State
     const [userName, setUserName] = useState(() => {

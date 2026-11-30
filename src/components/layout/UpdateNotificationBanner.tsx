@@ -12,16 +12,14 @@ import {
 } from "lucide-react";
 
 export const UpdateNotificationBanner: React.FC = () => {
-    const {
-        availableUpdate,
-        updateDismissed,
-        dismissUpdate,
-        isInstallingUpdate,
-        downloadProgress,
-        installUpdate,
-        setActiveView,
-        setSettingsActiveTab,
-    } = useFlightStore();
+    const availableUpdate = useFlightStore((s) => s.availableUpdate);
+    const updateDismissed = useFlightStore((s) => s.updateDismissed);
+    const dismissUpdate = useFlightStore((s) => s.dismissUpdate);
+    const isInstallingUpdate = useFlightStore((s) => s.isInstallingUpdate);
+    const downloadProgress = useFlightStore((s) => s.downloadProgress);
+    const installUpdate = useFlightStore((s) => s.installUpdate);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const setSettingsActiveTab = useFlightStore((s) => s.setSettingsActiveTab);
 
     const [isExpanded, setIsExpanded] = useState(false);
 

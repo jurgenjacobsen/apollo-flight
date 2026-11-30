@@ -159,7 +159,10 @@ const formatFlightTime = (totalSec: number) => {
 };
 
 export const ProfileView: React.FC = () => {
-    const { visitedAirports, visitedCountries, flights, theme } = useFlightStore();
+    const visitedAirports = useFlightStore((s) => s.visitedAirports);
+    const visitedCountries = useFlightStore((s) => s.visitedCountries);
+    const flights = useFlightStore((s) => s.flights);
+    const theme = useFlightStore((s) => s.theme);
     const [activeTab, setActiveTab] = useState<"badges" | "stats" | "fleet" | "map">("badges");
     const [filterCategory, setFilterCategory] = useState<"all" | AchievementCategory>("all");
     const [badgeSearch, setBadgeSearch] = useState("");

@@ -87,19 +87,17 @@ interface ExportMenuState {
 }
 
 export const LogbookView: React.FC = () => {
-    const {
-        flights,
-        setSelectedFlightId,
-        setActiveView,
-        deleteFlight,
-        exportFlight,
-        exportLogbook,
-        loadFlightDetails,
-        pageSize,
-        setPageSize,
-        weightUnit,
-        recycleBin,
-    } = useFlightStore();
+    const flights = useFlightStore((s) => s.flights);
+    const setSelectedFlightId = useFlightStore((s) => s.setSelectedFlightId);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const deleteFlight = useFlightStore((s) => s.deleteFlight);
+    const exportFlight = useFlightStore((s) => s.exportFlight);
+    const exportLogbook = useFlightStore((s) => s.exportLogbook);
+    const loadFlightDetails = useFlightStore((s) => s.loadFlightDetails);
+    const pageSize = useFlightStore((s) => s.pageSize);
+    const setPageSize = useFlightStore((s) => s.setPageSize);
+    const weightUnit = useFlightStore((s) => s.weightUnit);
+    const recycleBin = useFlightStore((s) => s.recycleBin);
     const [searchTerm, setSearchTerm] = useState("");
     const [sortField, setSortField] = useState<LogbookSortField>("date");
     const [isCompact, setIsCompact] = useState<boolean>(() => {

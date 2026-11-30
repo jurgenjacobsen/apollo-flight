@@ -42,24 +42,22 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     const [currentStep, setCurrentStep] = useState<number>(1);
     const totalSteps = 6;
 
-    const {
-        currentTelemetry,
-        airportsCount,
-        isSyncingAirports,
-        syncProgress,
-        syncOurAirports,
-        weightUnit,
-        setWeightUnit,
-        lengthUnit,
-        setLengthUnit,
-        visibilityUnit,
-        setVisibilityUnit,
-        windSpeedUnit,
-        setWindSpeedUnit,
-        temperatureUnit,
-        setTemperatureUnit,
-        completeOnboarding,
-    } = useFlightStore();
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const airportsCount = useFlightStore((s) => s.airportsCount);
+    const isSyncingAirports = useFlightStore((s) => s.isSyncingAirports);
+    const syncProgress = useFlightStore((s) => s.syncProgress);
+    const syncOurAirports = useFlightStore((s) => s.syncOurAirports);
+    const weightUnit = useFlightStore((s) => s.weightUnit);
+    const setWeightUnit = useFlightStore((s) => s.setWeightUnit);
+    const lengthUnit = useFlightStore((s) => s.lengthUnit);
+    const setLengthUnit = useFlightStore((s) => s.setLengthUnit);
+    const visibilityUnit = useFlightStore((s) => s.visibilityUnit);
+    const setVisibilityUnit = useFlightStore((s) => s.setVisibilityUnit);
+    const windSpeedUnit = useFlightStore((s) => s.windSpeedUnit);
+    const setWindSpeedUnit = useFlightStore((s) => s.setWindSpeedUnit);
+    const temperatureUnit = useFlightStore((s) => s.temperatureUnit);
+    const setTemperatureUnit = useFlightStore((s) => s.setTemperatureUnit);
+    const completeOnboarding = useFlightStore((s) => s.completeOnboarding);
 
     const { status: efbStatus, startServer } = useEfbStore();
     const [isStartingServer, setIsStartingServer] = useState(false);

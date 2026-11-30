@@ -8,21 +8,19 @@ interface RecordingRulesTabProps {
 }
 
 export const RecordingRulesTab: React.FC<RecordingRulesTabProps> = ({ notifySaved }) => {
-    const {
-        recordDetailedTelemetry,
-        setRecordDetailedTelemetry,
-        autoStartRecording,
-        setAutoStartRecording,
-        touchdownNotificationMode,
-        setTouchdownNotificationMode,
-        touchdownOverlayPosition,
-        setTouchdownOverlayPosition,
-        touchdownOverlayDuration,
-        setTouchdownOverlayDuration,
-        triggerTouchdownNotification,
-        showTouchdownBanner,
-        dismissTouchdownBanner,
-    } = useFlightStore();
+    const recordDetailedTelemetry = useFlightStore((s) => s.recordDetailedTelemetry);
+    const setRecordDetailedTelemetry = useFlightStore((s) => s.setRecordDetailedTelemetry);
+    const autoStartRecording = useFlightStore((s) => s.autoStartRecording);
+    const setAutoStartRecording = useFlightStore((s) => s.setAutoStartRecording);
+    const touchdownNotificationMode = useFlightStore((s) => s.touchdownNotificationMode);
+    const setTouchdownNotificationMode = useFlightStore((s) => s.setTouchdownNotificationMode);
+    const touchdownOverlayPosition = useFlightStore((s) => s.touchdownOverlayPosition);
+    const setTouchdownOverlayPosition = useFlightStore((s) => s.setTouchdownOverlayPosition);
+    const touchdownOverlayDuration = useFlightStore((s) => s.touchdownOverlayDuration);
+    const setTouchdownOverlayDuration = useFlightStore((s) => s.setTouchdownOverlayDuration);
+    const triggerTouchdownNotification = useFlightStore((s) => s.triggerTouchdownNotification);
+    const showTouchdownBanner = useFlightStore((s) => s.showTouchdownBanner);
+    const dismissTouchdownBanner = useFlightStore((s) => s.dismissTouchdownBanner);
 
     const [isTestRunning, setIsTestRunning] = useState(false);
     const testTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

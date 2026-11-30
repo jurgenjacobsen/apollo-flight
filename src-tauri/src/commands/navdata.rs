@@ -3,15 +3,20 @@ use tauri::{AppHandle, Emitter, Manager};
 use crate::{db, get_app_data_dir, DbState, IS_SYNCING_DATASET};
 
     #[tauri::command]
-    pub fn search_airports_near(
-        state: tauri::State<'_, DbState>,
+    pub async fn search_airports_near(
+        app: AppHandle,
         lat: f64,
         lon: f64,
         radius_nm: Option<f64>,
     ) -> Result<Option<db::Airport>, String> {
-        let conn = state.navdata.lock().map_err(|e| e.to_string())?;
-        let radius = radius_nm.unwrap_or(3.0);
-        db::search_airports_near(&conn, lat, lon, radius).map_err(|e| e.to_string())
+        tokio::task::spawn_blocking(move || {
+            let state = app.state::<DbState>();
+            let conn = state.navdata.lock().map_err(|e| e.to_string())?;
+            let radius = radius_nm.unwrap_or(3.0);
+            db::search_airports_near(&conn, lat, lon, radius).map_err(|e| e.to_string())
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
     #[tauri::command]
@@ -39,29 +44,44 @@ use crate::{db, get_app_data_dir, DbState, IS_SYNCING_DATASET};
     }
 
     #[tauri::command]
-    pub fn get_airport(
-        state: tauri::State<'_, DbState>,
+    pub async fn get_airport(
+        app: AppHandle,
         icao: String,
     ) -> Result<Option<db::Airport>, String> {
-        let conn = state.navdata.lock().map_err(|e| e.to_string())?;
-        db::get_airport_by_icao(&conn, &icao).map_err(|e| e.to_string())
+        tokio::task::spawn_blocking(move || {
+            let state = app.state::<DbState>();
+            let conn = state.navdata.lock().map_err(|e| e.to_string())?;
+            db::get_airport_by_icao(&conn, &icao).map_err(|e| e.to_string())
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
     #[tauri::command]
-    pub fn get_all_airports(
-        state: tauri::State<'_, DbState>,
+    pub async fn get_all_airports(
+        app: AppHandle,
     ) -> Result<Vec<db::Airport>, String> {
-        let conn = state.navdata.lock().map_err(|e| e.to_string())?;
-        db::get_all_airports(&conn).map_err(|e| e.to_string())
+        tokio::task::spawn_blocking(move || {
+            let state = app.state::<DbState>();
+            let conn = state.navdata.lock().map_err(|e| e.to_string())?;
+            db::get_all_airports(&conn).map_err(|e| e.to_string())
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
     #[tauri::command]
-    pub fn get_airport_runways(
-        state: tauri::State<'_, DbState>,
+    pub async fn get_airport_runways(
+        app: AppHandle,
         icao: String,
     ) -> Result<Vec<db::Runway>, String> {
-        let conn = state.navdata.lock().map_err(|e| e.to_string())?;
-        db::get_airport_runways(&conn, &icao).map_err(|e| e.to_string())
+        tokio::task::spawn_blocking(move || {
+            let state = app.state::<DbState>();
+            let conn = state.navdata.lock().map_err(|e| e.to_string())?;
+            db::get_airport_runways(&conn, &icao).map_err(|e| e.to_string())
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
     #[tauri::command]
@@ -71,6 +91,40 @@ use crate::{db, get_app_data_dir, DbState, IS_SYNCING_DATASET};
     ) -> Result<Vec<db::Airport>, String> {
         let conn = state.navdata.lock().map_err(|e| e.to_string())?;
         db::search_route_airports(&conn, &filter).map_err(|e| e.to_string())
+    }
+
+    #[tauri::command]
+    pub async fn fetch_aviation_weather(
+        endpoint: String,
+        icao: String,
+    ) -> Result<Option<String>, String> {
+        let ep = match endpoint.as_str() {
+            "metar" | "taf" => endpoint,
+            _ => return Err("Invalid weather endpoint".to_string()),
+        };
+        let clean_icao = icao.trim().to_uppercase();
+        if clean_icao.is_empty() || clean_icao.len() > 8 {
+            return Ok(None);
+        }
+        let url = format!(
+            "https://aviationweather.gov/api/data/{}?ids={}&format=raw",
+            ep, clean_icao
+        );
+        let client = reqwest::Client::builder()
+            .timeout(std::time::Duration::from_secs(5))
+            .build()
+            .map_err(|e| e.to_string())?;
+        let res = client.get(&url).send().await.map_err(|e| e.to_string())?;
+        if !res.status().is_success() {
+            return Ok(None);
+        }
+        let txt = res.text().await.map_err(|e| e.to_string())?;
+        let trimmed = txt.trim();
+        if trimmed.is_empty() || trimmed.starts_with("<!DOCTYPE") || trimmed.starts_with("<html") {
+            Ok(None)
+        } else {
+            Ok(Some(trimmed.to_string()))
+        }
     }
 
     #[tauri::command]

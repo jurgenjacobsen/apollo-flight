@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Tooltip } from "../ui";
 import { useFlightStore } from "../../store/flightStore";
-import { useSmoothedTelemetry } from "../../hooks/useSmoothedTelemetry";
 import { formatPitchParts, formatRollParts } from "../../utils/flightFormatters";
 import { ARCGIS_WORLD_IMAGERY_ATTRIBUTION, ARCGIS_WORLD_IMAGERY_URL } from "../../utils/mapTiles";
 import { TouchdownFlyoutBanner } from "../telemetry/TouchdownFlyoutBanner";
@@ -79,13 +78,10 @@ function getStageColor(stage: string) {
 }
 
 export const EfbHudView: React.FC = () => {
-    const {
-        currentTelemetry: rawTelemetry,
-        theme,
-        nearestAirport,
-        flightStage,
-    } = useFlightStore();
-    const currentTelemetry = useSmoothedTelemetry(rawTelemetry);
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const theme = useFlightStore((s) => s.theme);
+    const nearestAirport = useFlightStore((s) => s.nearestAirport);
+    const flightStage = useFlightStore((s) => s.flightStage);
     const [isFollow, setIsFollow] = useState(true);
     const [trackTrail, setTrackTrail] = useState<[number, number][]>([]);
     const lastPosRef = useRef<[number, number] | null>(null);

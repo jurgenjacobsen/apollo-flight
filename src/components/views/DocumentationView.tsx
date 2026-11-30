@@ -415,16 +415,14 @@ function LastSeenBadge({ isoStr }: { isoStr?: string }) {
 }
 
 export function DocumentationView() {
-    const {
-        docCustomDirs,
-        docLiveUpdate,
-        setActiveView,
-        setSettingsActiveTab,
-        docActiveFilePath,
-        setDocActiveFilePath,
-        docContentCache,
-        setDocCachedContent,
-    } = useFlightStore();
+    const docCustomDirs = useFlightStore((s) => s.docCustomDirs);
+    const docLiveUpdate = useFlightStore((s) => s.docLiveUpdate);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const setSettingsActiveTab = useFlightStore((s) => s.setSettingsActiveTab);
+    const docActiveFilePath = useFlightStore((s) => s.docActiveFilePath);
+    const setDocActiveFilePath = useFlightStore((s) => s.setDocActiveFilePath);
+    const docContentCache = useFlightStore((s) => s.docContentCache);
+    const setDocCachedContent = useFlightStore((s) => s.setDocCachedContent);
     const [files, setFiles] = useState<DocFileRecord[]>([]);
     const [selectedFile, setSelectedFile] = useState<DocFileRecord | null>(null);
     const [fileContent, setFileContent] = useState<DocFileContent | null>(null);

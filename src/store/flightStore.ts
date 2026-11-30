@@ -1,5 +1,43 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { persist, createJSONStorage, StateStorage } from "zustand/middleware";
+
+const debouncedStorage: StateStorage = (() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let pending: { name: string; value: string } | null = null;
+
+    const flush = () => {
+        if (timer) {
+            clearTimeout(timer);
+            timer = null;
+        }
+        if (pending && typeof localStorage !== "undefined") {
+            try {
+                localStorage.setItem(pending.name, pending.value);
+            } catch {}
+            pending = null;
+        }
+    };
+
+    if (typeof window !== "undefined") {
+        window.addEventListener("beforeunload", flush);
+        window.addEventListener("pagehide", flush);
+    }
+
+    return {
+        getItem: (name) =>
+            typeof localStorage !== "undefined" ? localStorage.getItem(name) : null,
+        setItem: (name: string, value: string) => {
+            if (typeof localStorage === "undefined") return;
+            pending = { name, value };
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(flush, 1000);
+        },
+        removeItem: (name) => {
+            if (pending?.name === name) pending = null;
+            if (typeof localStorage !== "undefined") localStorage.removeItem(name);
+        },
+    };
+})();
 import {
     TelemetryData,
     FlightRecord,
@@ -3251,11 +3289,13 @@ export const useFlightStore = create<FlightState>()(
                                 newPoint,
                             ];
                             const totalDistanceNm =
-                                calculateRecordedFlightDistance(
-                                    allPoints,
-                                    depApt,
-                                    resolvedArrApt,
-                                );
+                                active.distanceFlownNm > 0
+                                    ? active.distanceFlownNm
+                                    : calculateRecordedFlightDistance(
+                                          allPoints,
+                                          depApt,
+                                          resolvedArrApt,
+                                      );
 
                             const avgLandingRate = computeAverageTouchdownRate(
                                 currentTouchdowns,
@@ -3393,6 +3433,12 @@ export const useFlightStore = create<FlightState>()(
                         }
                     }
 
+                    const lastPtMs = lastPoint ? Date.parse(lastPoint.timestamp) : 0;
+                    const shouldAppendToChart =
+                        !lastPoint ||
+                        lastPoint.isOnGround !== current.isOnGround ||
+                        Date.now() - lastPtMs >= 1000;
+
                     const updatedActive: FlightRecord = {
                         ...active,
                         minOat,
@@ -3423,7 +3469,9 @@ export const useFlightStore = create<FlightState>()(
                                 (isNaN(distInc) ? 0 : distInc)
                             ).toFixed(1),
                         ),
-                        telemetryPoints: [...active.telemetryPoints, newPoint],
+                        telemetryPoints: shouldAppendToChart
+                            ? [...active.telemetryPoints, newPoint]
+                            : active.telemetryPoints,
                     };
 
                     set({
@@ -3537,11 +3585,14 @@ export const useFlightStore = create<FlightState>()(
                 ]);
 
                 const allPoints = activeFlight.telemetryPoints || [];
-                const totalDistanceNm = calculateRecordedFlightDistance(
-                    allPoints,
-                    depApt,
-                    resolvedArrApt,
-                );
+                const totalDistanceNm =
+                    activeFlight.distanceFlownNm > 0
+                        ? activeFlight.distanceFlownNm
+                        : calculateRecordedFlightDistance(
+                              allPoints,
+                              depApt,
+                              resolvedArrApt,
+                          );
 
                 const tds = activeFlight.touchdowns || [];
                 const avgLandingRate = computeAverageTouchdownRate(
@@ -4351,6 +4402,7 @@ export const useFlightStore = create<FlightState>()(
         }),
         {
             name: "apollo-flight-store",
+            storage: createJSONStorage(() => debouncedStorage),
             partialize: (state) => ({
                 theme: state.theme,
                 weightUnit: state.weightUnit,

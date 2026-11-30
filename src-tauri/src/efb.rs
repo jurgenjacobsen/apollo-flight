@@ -356,11 +356,17 @@ async fn handle_socket(socket: WebSocket, state: EfbServerState) {
 
     // Keepalive ping loop and telemetry streaming
     let send_task = tokio::spawn(async move {
-        while let Ok(packet) = rx.recv().await {
-            if let Ok(json_str) = serde_json::to_string(&packet) {
-                if sender.send(Message::Text(json_str)).await.is_err() {
-                    break;
+        loop {
+            match rx.recv().await {
+                Ok(packet) => {
+                    if let Ok(json_str) = serde_json::to_string(&packet) {
+                        if sender.send(Message::Text(json_str)).await.is_err() {
+                            break;
+                        }
+                    }
                 }
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => continue,
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
             }
         }
     });

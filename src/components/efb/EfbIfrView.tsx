@@ -5,7 +5,8 @@ import { Radio, Navigation, RotateCw, RotateCcw } from "lucide-react";
 type NavSource = "NAV1" | "NAV2" | "ADF";
 
 export const EfbIfrView: React.FC = () => {
-    const { currentTelemetry, theme } = useFlightStore();
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const theme = useFlightStore((s) => s.theme);
     const [navSource, setNavSource] = useState<NavSource>("NAV1");
     const [inboundCourse, setInboundCourse] = useState(360);
     const [isStandardTurn, setIsStandardTurn] = useState(true);

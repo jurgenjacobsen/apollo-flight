@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { useFlightStore } from "../../store/flightStore";
 import { Tooltip } from "../ui";
-import { useSmoothedTelemetry } from "../../hooks/useSmoothedTelemetry";
 import { formatAttitude } from "../../utils/flightFormatters";
 import {
     Sun,
@@ -13,14 +12,11 @@ import { NewsDropdown, getItemKey, ChangelogItem } from "./NewsDropdown";
 import rawChangelog from "../../data/changelog.json";
 
 export const TopHeader: React.FC = () => {
-    const {
-        currentTelemetry: rawTelemetry,
-        activeFlight,
-        theme,
-        toggleTheme,
-        availableUpdate,
-    } = useFlightStore();
-    const currentTelemetry = useSmoothedTelemetry(rawTelemetry);
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const activeFlight = useFlightStore((s) => s.activeFlight);
+    const theme = useFlightStore((s) => s.theme);
+    const toggleTheme = useFlightStore((s) => s.toggleTheme);
+    const availableUpdate = useFlightStore((s) => s.availableUpdate);
 
     const [isNewsOpen, setIsNewsOpen] = useState(false);
     const newsButtonRef = useRef<HTMLButtonElement>(null);

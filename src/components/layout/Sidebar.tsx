@@ -1,5 +1,6 @@
 import React from "react";
 import { useFlightStore } from "../../store/flightStore";
+import { useShallow } from "zustand/react/shallow";
 import { StatusPill, Tooltip } from "../ui";
 import {
     House,
@@ -44,7 +45,17 @@ export const Sidebar: React.FC = () => {
         endActiveFlight,
         isSidebarCollapsed,
         toggleSidebar,
-    } = useFlightStore();
+    } = useFlightStore(
+        useShallow((s) => ({
+            currentTelemetry: s.currentTelemetry,
+            activeView: s.activeView,
+            setActiveView: s.setActiveView,
+            activeFlight: s.activeFlight,
+            endActiveFlight: s.endActiveFlight,
+            isSidebarCollapsed: s.isSidebarCollapsed,
+            toggleSidebar: s.toggleSidebar,
+        })),
+    );
 
     const navSections: NavSection[] = [
         {

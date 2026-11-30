@@ -15,13 +15,11 @@ interface DevTabProps {
 }
 
 export const DevTab: React.FC<DevTabProps> = ({ onOpenImportModal }) => {
-    const {
-        setShowOnboarding,
-        triggerTouchdownNotification,
-        showSystemError,
-        devShowTestAircraftOnMap,
-        setDevShowTestAircraftOnMap,
-    } = useFlightStore();
+    const setShowOnboarding = useFlightStore((s) => s.setShowOnboarding);
+    const triggerTouchdownNotification = useFlightStore((s) => s.triggerTouchdownNotification);
+    const showSystemError = useFlightStore((s) => s.showSystemError);
+    const devShowTestAircraftOnMap = useFlightStore((s) => s.devShowTestAircraftOnMap);
+    const setDevShowTestAircraftOnMap = useFlightStore((s) => s.setDevShowTestAircraftOnMap);
 
     const handleTestLandingPopup = async () => {
         await triggerTouchdownNotification(

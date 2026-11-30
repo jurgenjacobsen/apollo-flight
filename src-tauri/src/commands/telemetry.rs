@@ -28,12 +28,17 @@ use crate::{db, fsuipc, get_worker_state, DbState};
     }
 
     #[tauri::command]
-    pub fn save_telemetry_batch(
-        state: tauri::State<'_, DbState>,
+    pub async fn save_telemetry_batch(
+        app: AppHandle,
         points: Vec<db::TelemetryPointRecord>,
     ) -> Result<(), String> {
-        let conn = state.logbook.lock().map_err(|e| e.to_string())?;
-        db::save_telemetry_batch(&conn, &points).map_err(|e| e.to_string())
+        tokio::task::spawn_blocking(move || {
+            let state = app.state::<DbState>();
+            let conn = state.logbook.lock().map_err(|e| e.to_string())?;
+            db::save_telemetry_batch(&conn, &points).map_err(|e| e.to_string())
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
 

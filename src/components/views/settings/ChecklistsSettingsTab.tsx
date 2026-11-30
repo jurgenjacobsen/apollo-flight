@@ -66,18 +66,16 @@ const INITIAL_TEST_ITEMS: TestItem[] = [
 export const ChecklistsSettingsTab: React.FC<ChecklistsSettingsTabProps> = ({
     notifySaved,
 }) => {
-    const {
-        voiceCopilotMicGranted,
-        setVoiceCopilotMicGranted,
-        voiceCopilotInputDeviceId,
-        setVoiceCopilotInputDeviceId,
-        voiceCopilotOutputDeviceId,
-        setVoiceCopilotOutputDeviceId,
-        voiceCopilotMicMode,
-        setVoiceCopilotMicMode,
-        voiceCopilotPttKey,
-        setVoiceCopilotPttKey,
-    } = useFlightStore();
+    const voiceCopilotMicGranted = useFlightStore((s) => s.voiceCopilotMicGranted);
+    const setVoiceCopilotMicGranted = useFlightStore((s) => s.setVoiceCopilotMicGranted);
+    const voiceCopilotInputDeviceId = useFlightStore((s) => s.voiceCopilotInputDeviceId);
+    const setVoiceCopilotInputDeviceId = useFlightStore((s) => s.setVoiceCopilotInputDeviceId);
+    const voiceCopilotOutputDeviceId = useFlightStore((s) => s.voiceCopilotOutputDeviceId);
+    const setVoiceCopilotOutputDeviceId = useFlightStore((s) => s.setVoiceCopilotOutputDeviceId);
+    const voiceCopilotMicMode = useFlightStore((s) => s.voiceCopilotMicMode);
+    const setVoiceCopilotMicMode = useFlightStore((s) => s.setVoiceCopilotMicMode);
+    const voiceCopilotPttKey = useFlightStore((s) => s.voiceCopilotPttKey);
+    const setVoiceCopilotPttKey = useFlightStore((s) => s.setVoiceCopilotPttKey);
 
     const [isCapturingPttKey, setIsCapturingPttKey] = useState(false);
 

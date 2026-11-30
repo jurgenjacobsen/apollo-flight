@@ -1,5 +1,6 @@
 import React from "react";
 import { useFlightStore } from "../../store/flightStore";
+import { useShallow } from "zustand/react/shallow";
 import { Tooltip } from "./Tooltip";
 
 export type SystemOperationalStatus =
@@ -99,7 +100,13 @@ export const StatusPill: React.FC<StatusPillProps> = ({
     compact = false,
     showRoute = false,
 }) => {
-    const { currentTelemetry, activeFlight, isSyncingAirports } = useFlightStore();
+    const { currentTelemetry, activeFlight, isSyncingAirports } = useFlightStore(
+        useShallow((s) => ({
+            currentTelemetry: s.currentTelemetry,
+            activeFlight: s.activeFlight,
+            isSyncingAirports: s.isSyncingAirports,
+        })),
+    );
     const info = getSystemStatus(
         Boolean(currentTelemetry.simConnected),
         Boolean(currentTelemetry.isInMenu),

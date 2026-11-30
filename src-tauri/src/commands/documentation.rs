@@ -82,52 +82,57 @@ use crate::{db, get_app_data_dir, DbState};
     }
 
     #[tauri::command]
-    pub fn get_documentation_files(
+    pub async fn get_documentation_files(
         app: AppHandle,
-        state: tauri::State<'_, DbState>,
         custom_dirs: Vec<String>,
     ) -> Result<Vec<DocFileRecord>, String> {
-        let conn = state.logbook_read.lock().map_err(|e| e.to_string())?;
-        let meta_map = db::get_all_document_metadata(&conn).unwrap_or_default();
-        let app_data_dir = get_app_data_dir(&app);
+        tokio::task::spawn_blocking(move || {
+            let state = app.state::<DbState>();
+            let conn = state.logbook_read.lock().map_err(|e| e.to_string())?;
+            let meta_map = db::get_all_document_metadata(&conn).unwrap_or_default();
+            drop(conn);
+            let app_data_dir = get_app_data_dir(&app);
 
-        let mut results = Vec::new();
+            let mut results = Vec::new();
 
-        // 1. App user-docs directory (%APPDATA%/Apollo Flight/user-docs)
-        let user_docs_dir = app_data_dir.join("user-docs");
-        let _ = std::fs::create_dir_all(&user_docs_dir);
-        scan_dir_for_docs(&user_docs_dir, "user-docs", &meta_map, &mut results, 0);
+            // 1. App user-docs directory (%APPDATA%/Apollo Flight/user-docs)
+            let user_docs_dir = app_data_dir.join("user-docs");
+            let _ = std::fs::create_dir_all(&user_docs_dir);
+            scan_dir_for_docs(&user_docs_dir, "user-docs", &meta_map, &mut results, 0);
 
-        // 2. Bundled / docs directory
-        let mut docs_dirs = Vec::new();
-        docs_dirs.push(std::path::PathBuf::from("docs"));
-        docs_dirs.push(std::path::PathBuf::from("../docs"));
-        docs_dirs.push(app_data_dir.join("docs"));
-        if let Ok(res_dir) = app.path().resource_dir() {
-            docs_dirs.push(res_dir.join("docs"));
-            docs_dirs.push(res_dir);
-        }
+            // 2. Bundled / docs directory
+            let mut docs_dirs = Vec::new();
+            docs_dirs.push(std::path::PathBuf::from("docs"));
+            docs_dirs.push(std::path::PathBuf::from("../docs"));
+            docs_dirs.push(app_data_dir.join("docs"));
+            if let Ok(res_dir) = app.path().resource_dir() {
+                docs_dirs.push(res_dir.join("docs"));
+                docs_dirs.push(res_dir);
+            }
 
-        let mut scanned_docs = false;
-        for d in docs_dirs {
-            if d.is_dir() && !scanned_docs {
-                let prev_len = results.len();
-                scan_dir_for_docs(&d, "docs", &meta_map, &mut results, 0);
-                if results.len() > prev_len {
-                    scanned_docs = true;
+            let mut scanned_docs = false;
+            for d in docs_dirs {
+                if d.is_dir() && !scanned_docs {
+                    let prev_len = results.len();
+                    scan_dir_for_docs(&d, "docs", &meta_map, &mut results, 0);
+                    if results.len() > prev_len {
+                        scanned_docs = true;
+                    }
                 }
             }
-        }
 
-        // 3. User custom directories
-        for cd in custom_dirs {
-            let p = std::path::PathBuf::from(&cd);
-            if p.is_dir() {
-                scan_dir_for_docs(&p, "custom", &meta_map, &mut results, 0);
+            // 3. User custom directories
+            for cd in custom_dirs {
+                let p = std::path::PathBuf::from(&cd);
+                if p.is_dir() {
+                    scan_dir_for_docs(&p, "custom", &meta_map, &mut results, 0);
+                }
             }
-        }
 
-        Ok(results)
+            Ok(results)
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
     #[tauri::command]
@@ -152,32 +157,70 @@ use crate::{db, get_app_data_dir, DbState};
     }
 
     #[tauri::command]
-    pub fn read_document_file(file_path: String) -> Result<DocFileContent, String> {
-        let path = std::path::Path::new(&file_path);
-        if !path.exists() {
-            return Err("File does not exist".to_string());
-        }
-        let ext = path.extension().and_then(|s| s.to_str()).unwrap_or("").to_lowercase();
-        if ext == "md" || ext == "markdown" {
-            let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
-            Ok(DocFileContent {
-                path: file_path,
-                extension: "md".to_string(),
-                text_content: Some(text),
-                base64_content: None,
-            })
-        } else if ext == "pdf" {
-            let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
-            let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
-            Ok(DocFileContent {
-                path: file_path,
-                extension: "pdf".to_string(),
-                text_content: None,
-                base64_content: Some(b64),
-            })
-        } else {
-            Err("Unsupported file format".to_string())
-        }
+    pub async fn read_document_file(app: AppHandle, file_path: String) -> Result<DocFileContent, String> {
+        tokio::task::spawn_blocking(move || {
+            let path = std::path::Path::new(&file_path);
+            if !path.exists() {
+                return Err("File does not exist".to_string());
+            }
+            let canonical_path = std::fs::canonicalize(path).map_err(|e| e.to_string())?;
+
+            let app_data_dir = get_app_data_dir(&app);
+            let mut allowed_roots = vec![
+                app_data_dir.join("user-docs"),
+                std::path::PathBuf::from("docs"),
+                std::path::PathBuf::from("../docs"),
+                app_data_dir.join("docs"),
+            ];
+            if let Ok(res_dir) = app.path().resource_dir() {
+                allowed_roots.push(res_dir.join("docs"));
+                allowed_roots.push(res_dir);
+            }
+
+            let state = app.state::<DbState>();
+            if let Ok(conn) = state.logbook_read.lock() {
+                if let Ok(Some(raw_dirs)) = db::get_user_setting(&conn, "docCustomDirs") {
+                    if let Ok(custom_dirs) = serde_json::from_str::<Vec<String>>(&raw_dirs) {
+                        for cd in custom_dirs {
+                            allowed_roots.push(std::path::PathBuf::from(cd));
+                        }
+                    }
+                }
+            }
+
+            let is_allowed = allowed_roots.iter().any(|root| {
+                std::fs::canonicalize(root)
+                    .map(|r| canonical_path.starts_with(r))
+                    .unwrap_or(false)
+            });
+            if !is_allowed {
+                return Err("Access denied: file is outside configured documentation directories".to_string());
+            }
+
+            let ext = canonical_path.extension().and_then(|s| s.to_str()).unwrap_or("").to_lowercase();
+            if ext == "md" || ext == "markdown" {
+                let text = std::fs::read_to_string(&canonical_path).map_err(|e| e.to_string())?;
+                Ok(DocFileContent {
+                    path: file_path,
+                    extension: "md".to_string(),
+                    text_content: Some(text),
+                    base64_content: None,
+                })
+            } else if ext == "pdf" {
+                let bytes = std::fs::read(&canonical_path).map_err(|e| e.to_string())?;
+                let b64 = base64::engine::general_purpose::STANDARD.encode(&bytes);
+                Ok(DocFileContent {
+                    path: file_path,
+                    extension: "pdf".to_string(),
+                    text_content: None,
+                    base64_content: Some(b64),
+                })
+            } else {
+                Err("Unsupported file format".to_string())
+            }
+        })
+        .await
+        .map_err(|e| format!("Worker thread failed: {}", e))?
     }
 
     #[tauri::command]

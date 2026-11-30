@@ -814,13 +814,7 @@ pub fn search_airports_near(
            AND longitude BETWEEN ?3 AND ?4
            AND LENGTH(icao) = 4
            AND icao GLOB '[A-Za-z][A-Za-z][A-Za-z][A-Za-z]'
-           AND airport_type IN ('large_airport', 'medium_airport', 'small_airport')
-           AND airport_type NOT IN ('heliport', 'helipad')
-           AND airport_type NOT LIKE '%heli%'
-           AND airport_type NOT LIKE '%pad%'
-           AND LOWER(name) NOT LIKE '%heliport%'
-           AND LOWER(name) NOT LIKE '%helipad%'
-           AND LOWER(name) NOT LIKE '%helistop%'",
+           AND airport_type IN ('large_airport', 'medium_airport', 'small_airport')",
     )?;
 
     let rows = stmt.query_map(
@@ -879,12 +873,6 @@ pub fn get_airport_by_icao(conn: &Connection, icao: &str) -> Result<Option<Airpo
                 max_runway_length_ft, has_paved, has_unpaved
          FROM airports WHERE icao = ?1 COLLATE NOCASE
            AND airport_type IN ('large_airport', 'medium_airport', 'small_airport')
-           AND airport_type NOT IN ('heliport', 'helipad')
-           AND airport_type NOT LIKE '%heli%'
-           AND airport_type NOT LIKE '%pad%'
-           AND LOWER(name) NOT LIKE '%heliport%'
-           AND LOWER(name) NOT LIKE '%helipad%'
-           AND LOWER(name) NOT LIKE '%helistop%'
          LIMIT 1",
     )?;
 

@@ -97,10 +97,6 @@ pub fn get_flight_details(conn: &Connection, id: &str) -> Result<Option<FlightDe
         ) {
             if dist > 0.0 {
                 flight.distance_flown_nm = dist;
-                let _ = conn.execute(
-                    "UPDATE flights SET distance_flown_nm = ?1 WHERE id = ?2",
-                    params![dist, &flight.id],
-                );
             }
         }
     }
@@ -228,8 +224,10 @@ pub fn save_flight(conn: &Connection, flight: &FlightRecord) -> Result<()> {
 }
 
 pub fn delete_flight(conn: &Connection, id: &str) -> Result<()> {
-    conn.execute("DELETE FROM flight_telemetry WHERE flight_id = ?1", params![id])?;
-    conn.execute("DELETE FROM flights WHERE id = ?1", params![id])?;
+    let tx = conn.unchecked_transaction()?;
+    tx.execute("DELETE FROM flight_telemetry WHERE flight_id = ?1", params![id])?;
+    tx.execute("DELETE FROM flights WHERE id = ?1", params![id])?;
+    tx.commit()?;
     Ok(())
 }
 

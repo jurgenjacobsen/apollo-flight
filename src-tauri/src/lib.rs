@@ -308,6 +308,7 @@ pub fn run() {
             commands::get_all_airports,
             commands::get_airport_runways,
             commands::search_route_airports,
+            commands::fetch_aviation_weather,
             commands::sync_ourairports,
             commands::is_dataset_syncing,
             commands::list_log_files,

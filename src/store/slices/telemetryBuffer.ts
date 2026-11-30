@@ -1,5 +1,4 @@
 import { TelemetryPoint } from "../../types/flight";
-import { safeInvoke } from "../../utils/ipc";
 
 const BATCH_SIZE_THRESHOLD = 20;
 const FLUSH_INTERVAL_MS = 5000;
@@ -12,12 +11,26 @@ export type TelemetryBatchInvoker = (
     args: { points: TelemetryPoint[] },
 ) => Promise<unknown>;
 
+async function defaultBatchInvoker(
+    cmd: string,
+    args: { points: TelemetryPoint[] },
+): Promise<unknown> {
+    if (
+        typeof window !== "undefined" &&
+        ("__TAURI_INTERNALS__" in window || "__TAURI__" in window)
+    ) {
+        const { invoke } = await import("@tauri-apps/api/core");
+        return await invoke(cmd, args);
+    }
+    return null;
+}
+
 /**
  * Buffers a telemetry point and flushes to SQLite when the batch size or age threshold is reached.
  */
 export async function pushTelemetryPoint(
     point: TelemetryPoint,
-    invoker: TelemetryBatchInvoker = safeInvoke,
+    invoker: TelemetryBatchInvoker = defaultBatchInvoker,
 ): Promise<void> {
     telemetryBuffer.push(point);
     if (
@@ -30,16 +43,22 @@ export async function pushTelemetryPoint(
 
 /**
  * Flushes any buffered telemetry points to SQLite in a single batch.
+ * Restores unsaved points back into the buffer if persistence fails.
  */
 export async function flushTelemetryBuffer(
-    invoker: TelemetryBatchInvoker = safeInvoke,
+    invoker: TelemetryBatchInvoker = defaultBatchInvoker,
 ): Promise<void> {
     if (telemetryBuffer.length === 0) return;
     const toSend = [...telemetryBuffer];
     telemetryBuffer = [];
     lastFlushTimestamp = Date.now();
 
-    await invoker("save_telemetry_batch", { points: toSend });
+    try {
+        await invoker("save_telemetry_batch", { points: toSend });
+    } catch (err) {
+        telemetryBuffer = [...toSend, ...telemetryBuffer];
+        console.warn("[TelemetryBuffer] Failed to flush batch; points retained:", err);
+    }
 }
 
 /**

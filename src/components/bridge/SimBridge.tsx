@@ -2,16 +2,11 @@ import React, { useEffect } from "react";
 import { useFlightStore } from "../../store/flightStore";
 
 export const SimBridge: React.FC = () => {
-    const {
-        updateTelemetry,
-        initFromDatabase,
-        startManualFlight,
-        endActiveFlight,
-        currentTelemetry,
-        activeFlight,
-        closeToTray,
-        setCloseToTray,
-    } = useFlightStore();
+    const updateTelemetry = useFlightStore((s) => s.updateTelemetry);
+    const initFromDatabase = useFlightStore((s) => s.initFromDatabase);
+    const startManualFlight = useFlightStore((s) => s.startManualFlight);
+    const endActiveFlight = useFlightStore((s) => s.endActiveFlight);
+    const closeToTray = useFlightStore((s) => s.closeToTray);
 
     // Load flights and visited stats from embedded SQLite database on launch
     useEffect(() => {
@@ -73,16 +68,18 @@ export const SimBridge: React.FC = () => {
                 const { listen } = await import("@tauri-apps/api/event");
                 if (cancelled) return;
 
-                // 1. Live FSUIPC telemetry stream
-                const u1 = await listen(
-                    "fsuipc-telemetry",
-                    (event: any) => {
-                        if (event?.payload) {
-                            const pkt = event.payload;
+                // 1. Live FSUIPC telemetry stream (coalesce if JS falls behind or window is minimized)
+                let isProcessingTelemetry = false;
+                let pendingPacket: any = null;
+                const processTelemetryQueue = async (initialPkt: any) => {
+                    isProcessingTelemetry = true;
+                    let nextPkt: any = initialPkt;
+                    try {
+                        while (nextPkt && !cancelled) {
                             const state = useFlightStore.getState();
 
                             // Trigger dedicated modal alert if connection drops while recording a flight
-                            if (wasConnectedRef.current && !pkt.simConnected && state.activeFlight) {
+                            if (wasConnectedRef.current && !nextPkt.simConnected && state.activeFlight) {
                                 state.showSystemError({
                                     title: "Simulator Connection Lost",
                                     message: "The live telemetry link to Microsoft Flight Simulator was interrupted while a flight was recording. Logbook recording has paused.",
@@ -90,9 +87,26 @@ export const SimBridge: React.FC = () => {
                                     type: "warning",
                                 });
                             }
-                            wasConnectedRef.current = Boolean(pkt.simConnected);
-                            updateTelemetry(pkt);
+                            wasConnectedRef.current = Boolean(nextPkt.simConnected);
+                            await updateTelemetry(nextPkt);
+
+                            nextPkt = pendingPacket;
+                            pendingPacket = null;
                         }
+                    } finally {
+                        isProcessingTelemetry = false;
+                    }
+                };
+
+                const u1 = await listen(
+                    "fsuipc-telemetry",
+                    (event: any) => {
+                        if (!event?.payload) return;
+                        if (isProcessingTelemetry) {
+                            pendingPacket = event.payload;
+                            return;
+                        }
+                        void processTelemetryQueue(event.payload);
                     },
                 );
                 if (cancelled) {

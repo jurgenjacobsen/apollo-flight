@@ -8,16 +8,14 @@ interface GeneralUnitsTabProps {
 }
 
 export const GeneralUnitsTab: React.FC<GeneralUnitsTabProps> = ({ notifySaved }) => {
-    const {
-        closeToTray,
-        setCloseToTray,
-        pageSize,
-        setPageSize,
-        theme,
-        setTheme,
-        liveTrafficNetwork,
-        setLiveTrafficNetwork,
-    } = useFlightStore();
+    const closeToTray = useFlightStore((s) => s.closeToTray);
+    const setCloseToTray = useFlightStore((s) => s.setCloseToTray);
+    const pageSize = useFlightStore((s) => s.pageSize);
+    const setPageSize = useFlightStore((s) => s.setPageSize);
+    const theme = useFlightStore((s) => s.theme);
+    const setTheme = useFlightStore((s) => s.setTheme);
+    const liveTrafficNetwork = useFlightStore((s) => s.liveTrafficNetwork);
+    const setLiveTrafficNetwork = useFlightStore((s) => s.setLiveTrafficNetwork);
 
     const handleToggleCloseToTray = async () => {
         const newVal = !closeToTray;

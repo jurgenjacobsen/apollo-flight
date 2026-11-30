@@ -93,24 +93,22 @@ function getProcedureStyles(procedureType?: ChecklistProcedureType) {
 }
 
 export const ChecklistsView: React.FC = () => {
-    const {
-        checklists,
-        activeChecklistId,
-        setActiveChecklistId,
-        addChecklist,
-        updateChecklist,
-        deleteChecklist,
-        duplicateChecklist,
-        toggleChecklistItem,
-        resetChecklist,
-        resetChecklistSection,
-        importChecklists,
-        currentTelemetry,
-        flights,
-        voiceCopilotMicGranted,
-        setActiveView,
-        setSettingsActiveTab,
-    } = useFlightStore();
+    const checklists = useFlightStore((s) => s.checklists);
+    const activeChecklistId = useFlightStore((s) => s.activeChecklistId);
+    const setActiveChecklistId = useFlightStore((s) => s.setActiveChecklistId);
+    const addChecklist = useFlightStore((s) => s.addChecklist);
+    const updateChecklist = useFlightStore((s) => s.updateChecklist);
+    const deleteChecklist = useFlightStore((s) => s.deleteChecklist);
+    const duplicateChecklist = useFlightStore((s) => s.duplicateChecklist);
+    const toggleChecklistItem = useFlightStore((s) => s.toggleChecklistItem);
+    const resetChecklist = useFlightStore((s) => s.resetChecklist);
+    const resetChecklistSection = useFlightStore((s) => s.resetChecklistSection);
+    const importChecklists = useFlightStore((s) => s.importChecklists);
+    const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
+    const flights = useFlightStore((s) => s.flights);
+    const voiceCopilotMicGranted = useFlightStore((s) => s.voiceCopilotMicGranted);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const setSettingsActiveTab = useFlightStore((s) => s.setSettingsActiveTab);
 
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategory, setSelectedCategory] = useState<string>("ALL");

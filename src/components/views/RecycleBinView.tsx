@@ -41,16 +41,14 @@ const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
 
 export const RecycleBinView: React.FC = () => {
-    const {
-        recycleBin,
-        restoreFlightFromRecycleBin,
-        permanentlyDeleteFromRecycleBin,
-        emptyRecycleBin,
-        purgeExpiredRecycleBinItems,
-        pageSize,
-        setPageSize,
-        setActiveView,
-    } = useFlightStore();
+    const recycleBin = useFlightStore((s) => s.recycleBin);
+    const restoreFlightFromRecycleBin = useFlightStore((s) => s.restoreFlightFromRecycleBin);
+    const permanentlyDeleteFromRecycleBin = useFlightStore((s) => s.permanentlyDeleteFromRecycleBin);
+    const emptyRecycleBin = useFlightStore((s) => s.emptyRecycleBin);
+    const purgeExpiredRecycleBinItems = useFlightStore((s) => s.purgeExpiredRecycleBinItems);
+    const pageSize = useFlightStore((s) => s.pageSize);
+    const setPageSize = useFlightStore((s) => s.setPageSize);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
 
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);

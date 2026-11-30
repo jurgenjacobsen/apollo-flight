@@ -3,7 +3,8 @@ import { useFlightStore } from "../../store/flightStore";
 import { AlertTriangle, AlertCircle, Info, X, ChevronDown, ChevronUp } from "lucide-react";
 
 export const SystemErrorModal: React.FC = () => {
-    const { systemModalError, dismissSystemError } = useFlightStore();
+    const systemModalError = useFlightStore((s) => s.systemModalError);
+    const dismissSystemError = useFlightStore((s) => s.dismissSystemError);
     const [showDetails, setShowDetails] = useState(false);
 
     if (!systemModalError) return null;

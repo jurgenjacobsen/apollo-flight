@@ -7,12 +7,10 @@ interface DocumentationTabProps {
 }
 
 export const DocumentationTab: React.FC<DocumentationTabProps> = ({ notifySaved }) => {
-    const {
-        docCustomDirs,
-        docLiveUpdate,
-        setDocCustomDirs,
-        setDocLiveUpdate,
-    } = useFlightStore();
+    const docCustomDirs = useFlightStore((s) => s.docCustomDirs);
+    const docLiveUpdate = useFlightStore((s) => s.docLiveUpdate);
+    const setDocCustomDirs = useFlightStore((s) => s.setDocCustomDirs);
+    const setDocLiveUpdate = useFlightStore((s) => s.setDocLiveUpdate);
 
     const [manualDocDir, setManualDocDir] = useState("");
 

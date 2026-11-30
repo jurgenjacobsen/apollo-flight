@@ -47,23 +47,21 @@ import { AtmosphericCards } from "../flight-detail/AtmosphericCards";
 import { TouchdownCard } from "../flight-detail/TouchdownCard";
 
 export const FlightDetailView: React.FC = () => {
-    const {
-        flights,
-        selectedFlightId,
-        setSelectedFlightId,
-        setActiveView,
-        deleteFlight,
-        scrubbedTelemetryIndex,
-        setScrubbedTelemetryIndex,
-        exportFlight,
-        theme,
-        weightUnit,
-        visibilityUnit,
-        windSpeedUnit,
-        temperatureUnit,
-        loadFlightDetails,
-        isLoadingFlightDetails,
-    } = useFlightStore();
+    const flights = useFlightStore((s) => s.flights);
+    const selectedFlightId = useFlightStore((s) => s.selectedFlightId);
+    const setSelectedFlightId = useFlightStore((s) => s.setSelectedFlightId);
+    const setActiveView = useFlightStore((s) => s.setActiveView);
+    const deleteFlight = useFlightStore((s) => s.deleteFlight);
+    const scrubbedTelemetryIndex = useFlightStore((s) => s.scrubbedTelemetryIndex);
+    const setScrubbedTelemetryIndex = useFlightStore((s) => s.setScrubbedTelemetryIndex);
+    const exportFlight = useFlightStore((s) => s.exportFlight);
+    const theme = useFlightStore((s) => s.theme);
+    const weightUnit = useFlightStore((s) => s.weightUnit);
+    const visibilityUnit = useFlightStore((s) => s.visibilityUnit);
+    const windSpeedUnit = useFlightStore((s) => s.windSpeedUnit);
+    const temperatureUnit = useFlightStore((s) => s.temperatureUnit);
+    const loadFlightDetails = useFlightStore((s) => s.loadFlightDetails);
+    const isLoadingFlightDetails = useFlightStore((s) => s.isLoadingFlightDetails);
 
     const [showExportMenu, setShowExportMenu] = useState(false);
     const [copiedFormat, setCopiedFormat] = useState<string | null>(null);

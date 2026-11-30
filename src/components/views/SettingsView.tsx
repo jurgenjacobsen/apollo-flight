@@ -113,10 +113,8 @@ const SETTINGS_SECTIONS = [
 ];
 
 export const SettingsView: React.FC = () => {
-    const {
-        settingsActiveTab,
-        setSettingsActiveTab,
-    } = useFlightStore();
+    const settingsActiveTab = useFlightStore((s) => s.settingsActiveTab);
+    const setSettingsActiveTab = useFlightStore((s) => s.setSettingsActiveTab);
 
     const [savedSuccess, setSavedSuccess] = useState(false);
     const [isImportModalOpen, setIsImportModalOpen] = useState(false);

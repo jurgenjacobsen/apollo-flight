@@ -9,17 +9,15 @@ interface AboutTabProps {
 }
 
 export const AboutTab: React.FC<AboutTabProps> = ({ notifySaved }) => {
-    const {
-        autoCheckUpdates,
-        setAutoCheckUpdates,
-        availableUpdate,
-        isCheckingUpdate,
-        isInstallingUpdate,
-        downloadProgress,
-        updateMessage,
-        checkForUpdates,
-        installUpdate,
-    } = useFlightStore();
+    const autoCheckUpdates = useFlightStore((s) => s.autoCheckUpdates);
+    const setAutoCheckUpdates = useFlightStore((s) => s.setAutoCheckUpdates);
+    const availableUpdate = useFlightStore((s) => s.availableUpdate);
+    const isCheckingUpdate = useFlightStore((s) => s.isCheckingUpdate);
+    const isInstallingUpdate = useFlightStore((s) => s.isInstallingUpdate);
+    const downloadProgress = useFlightStore((s) => s.downloadProgress);
+    const updateMessage = useFlightStore((s) => s.updateMessage);
+    const checkForUpdates = useFlightStore((s) => s.checkForUpdates);
+    const installUpdate = useFlightStore((s) => s.installUpdate);
 
     const handleToggleAutoCheckUpdates = () => {
         setAutoCheckUpdates(!autoCheckUpdates);

@@ -259,4 +259,28 @@ describe('telemetryBuffer batching', () => {
     await flushTelemetryBuffer(mockInvoker);
     expect(mockInvoker).toHaveBeenCalledTimes(2);
   });
+
+  it('retains buffered points when flush fails', async () => {
+    const failingInvoker = vi.fn(async () => {
+      throw new Error('SQLite busy');
+    });
+
+    await pushTelemetryPoint(
+      {
+        flightId: 'test-flight-err',
+        timestamp: '2026-11-25T10:00:00Z',
+        latitude: 51.47,
+        longitude: -0.45,
+        altitudeMsl: 1000,
+        indicatedAirspeed: 100,
+        groundSpeed: 100,
+        heading: 90,
+        isOnGround: false,
+      },
+      failingInvoker,
+    );
+    await flushTelemetryBuffer(failingInvoker);
+
+    expect(getTelemetryBufferLength()).toBe(1);
+  });
 });
