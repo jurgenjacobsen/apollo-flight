@@ -1,7 +1,7 @@
 import React from "react";
 import { useFlightStore } from "../../../store/flightStore";
 import { LIVE_TRAFFIC_NETWORK_OPTIONS } from "../../../types/traffic";
-import { Switch } from "../../ui";
+import { SegmentedControl, Switch } from "../../ui";
 import { Sun, Moon } from "lucide-react";
 
 interface GeneralUnitsTabProps {
@@ -67,25 +67,20 @@ export const GeneralUnitsTab: React.FC<GeneralUnitsTabProps> = ({ notifySaved })
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            {[25, 50, 100].map((size) => (
-                                <button
-                                    key={size}
-                                    type="button"
-                                    onClick={async () => {
-                                        await setPageSize(size);
-                                        notifySaved();
-                                    }}
-                                    className={`px-4 py-1 text-xs font-semibold rounded-xs transition-colors ${
-                                        pageSize === size
-                                            ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                    }`}
-                                >
-                                    {size}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            value={pageSize}
+                            onChange={async (size) => {
+                                await setPageSize(size);
+                                notifySaved();
+                            }}
+                            options={[
+                                { value: 25, label: "25" },
+                                { value: 50, label: "50" },
+                                { value: 100, label: "100" },
+                            ]}
+                            buttonClassName="px-4 py-1"
+                            ariaLabel="Rows per table page"
+                        />
                     </div>
                 </div>
 
@@ -103,38 +98,26 @@ export const GeneralUnitsTab: React.FC<GeneralUnitsTabProps> = ({ notifySaved })
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setTheme("light");
-                                    notifySaved();
-                                }}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                    theme === "light"
-                                        ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                        : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                }`}
-                            >
-                                <Sun className="w-3.5 h-3.5 text-amber-500" />
-                                <span>Light</span>
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setTheme("dark");
-                                    notifySaved();
-                                }}
-                                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                    theme === "dark"
-                                        ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                        : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                }`}
-                            >
-                                <Moon className="w-3.5 h-3.5 text-blue-400" />
-                                <span>Dark</span>
-                            </button>
-                        </div>
+                        <SegmentedControl
+                            value={theme}
+                            onChange={(nextTheme) => {
+                                setTheme(nextTheme);
+                                notifySaved();
+                            }}
+                            options={[
+                                {
+                                    value: "light",
+                                    label: "Light",
+                                    icon: <Sun className="w-3.5 h-3.5 text-amber-500" />,
+                                },
+                                {
+                                    value: "dark",
+                                    label: "Dark",
+                                    icon: <Moon className="w-3.5 h-3.5 text-blue-400" />,
+                                },
+                            ]}
+                            ariaLabel="Interface theme"
+                        />
                     </div>
                 </div>
 
@@ -154,25 +137,15 @@ export const GeneralUnitsTab: React.FC<GeneralUnitsTabProps> = ({ notifySaved })
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            {LIVE_TRAFFIC_NETWORK_OPTIONS.map((opt) => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    onClick={async () => {
-                                        await setLiveTrafficNetwork(opt.value);
-                                        notifySaved();
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                        liveTrafficNetwork === opt.value
-                                            ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                    }`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            value={liveTrafficNetwork}
+                            onChange={async (network) => {
+                                await setLiveTrafficNetwork(network);
+                                notifySaved();
+                            }}
+                            options={LIVE_TRAFFIC_NETWORK_OPTIONS}
+                            ariaLabel="Live air traffic network"
+                        />
                     </div>
                 </div>
             </div>

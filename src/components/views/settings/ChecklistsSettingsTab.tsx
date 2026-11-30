@@ -2,9 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { useFlightStore } from "../../../store/flightStore";
 import { useVoskSpeech } from "../../../hooks/useVoskSpeech";
 import { formatKeyCodeLabel } from "../../../utils/speechUtils";
-import { Button } from "../../ui/Button";
-import { Select } from "../../ui/Select";
-import { Tooltip } from "../../ui/Tooltip";
+import { Button, SegmentedControl, Select, Tooltip } from "../../ui";
 import {
     Mic,
     MicOff,
@@ -440,36 +438,18 @@ export const ChecklistsSettingsTab: React.FC<ChecklistsSettingsTabProps> = ({
                             <Radio className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>Microphone Activation Mode</span>
                         </label>
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            <button
-                                type="button"
-                                onClick={async () => {
-                                    await setVoiceCopilotMicMode("always_on");
-                                    notifySaved();
-                                }}
-                                className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors cursor-pointer ${
-                                    voiceCopilotMicMode === "always_on"
-                                        ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                        : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                }`}
-                            >
-                                Always On
-                            </button>
-                            <button
-                                type="button"
-                                onClick={async () => {
-                                    await setVoiceCopilotMicMode("ptt");
-                                    notifySaved();
-                                }}
-                                className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors cursor-pointer ${
-                                    voiceCopilotMicMode === "ptt"
-                                        ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                        : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                }`}
-                            >
-                                Push-to-Talk (PTT)
-                            </button>
-                        </div>
+                        <SegmentedControl
+                            value={voiceCopilotMicMode}
+                            onChange={async (mode) => {
+                                await setVoiceCopilotMicMode(mode);
+                                notifySaved();
+                            }}
+                            options={[
+                                { value: "always_on", label: "Always On" },
+                                { value: "ptt", label: "Push-to-Talk (PTT)" },
+                            ]}
+                            ariaLabel="Microphone activation mode"
+                        />
                         <p className="text-[11px] text-neutral-500 dark:text-geist-muted">
                             Use Always On for hands-free listening, or PTT to transmit only while holding a key.
                         </p>

@@ -1,5 +1,6 @@
 import React from "react";
 import { useFlightStore } from "../../../store/flightStore";
+import { SegmentedControl } from "../../ui";
 
 interface MeasurementUnitsTabProps {
     notifySaved: () => void;
@@ -32,30 +33,18 @@ export const MeasurementUnitsTab: React.FC<MeasurementUnitsTabProps> = ({
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            {(
-                                [
-                                    { value: "kg", label: "Kilograms (kg)" },
-                                    { value: "lbs", label: "Pounds (lbs)" },
-                                ] as const
-                            ).map((opt) => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    onClick={async () => {
-                                        await setWeightUnit(opt.value);
-                                        notifySaved();
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                        weightUnit === opt.value
-                                            ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                    }`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            value={weightUnit}
+                            onChange={async (val) => {
+                                await setWeightUnit(val);
+                                notifySaved();
+                            }}
+                            options={[
+                                { value: "kg", label: "Kilograms (kg)" },
+                                { value: "lbs", label: "Pounds (lbs)" },
+                            ]}
+                            ariaLabel="Aircraft weight units"
+                        />
                     </div>
                 </div>
 
@@ -71,30 +60,18 @@ export const MeasurementUnitsTab: React.FC<MeasurementUnitsTabProps> = ({
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            {(
-                                [
-                                    { value: "sm", label: "Statute Miles (SM)" },
-                                    { value: "metric", label: "Meters / Kilometers (m / km)" },
-                                ] as const
-                            ).map((opt) => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    onClick={async () => {
-                                        await setVisibilityUnit(opt.value);
-                                        notifySaved();
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                        visibilityUnit === opt.value
-                                            ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                    }`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            value={visibilityUnit}
+                            onChange={async (val) => {
+                                await setVisibilityUnit(val);
+                                notifySaved();
+                            }}
+                            options={[
+                                { value: "sm", label: "Statute Miles (SM)" },
+                                { value: "metric", label: "Meters / Kilometers (m / km)" },
+                            ]}
+                            ariaLabel="Atmospheric visibility units"
+                        />
                     </div>
                 </div>
 
@@ -110,30 +87,18 @@ export const MeasurementUnitsTab: React.FC<MeasurementUnitsTabProps> = ({
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            {(
-                                [
-                                    { value: "kt", label: "Knots (kt)" },
-                                    { value: "mps", label: "Meters / sec (m/s)" },
-                                ] as const
-                            ).map((opt) => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    onClick={async () => {
-                                        await setWindSpeedUnit(opt.value);
-                                        notifySaved();
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                        windSpeedUnit === opt.value
-                                            ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                    }`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            value={windSpeedUnit}
+                            onChange={async (val) => {
+                                await setWindSpeedUnit(val);
+                                notifySaved();
+                            }}
+                            options={[
+                                { value: "kt", label: "Knots (kt)" },
+                                { value: "mps", label: "Meters / sec (m/s)" },
+                            ]}
+                            ariaLabel="Wind speed units"
+                        />
                     </div>
                 </div>
 
@@ -149,30 +114,18 @@ export const MeasurementUnitsTab: React.FC<MeasurementUnitsTabProps> = ({
                     </div>
 
                     <div className="shrink-0 flex items-center">
-                        <div className="inline-flex items-center rounded-sm overflow-hidden bg-neutral-100 dark:bg-[#222222] border border-neutral-300 dark:border-geist-hairline p-0.5 gap-1">
-                            {(
-                                [
-                                    { value: "c", label: "Celsius (°C)" },
-                                    { value: "f", label: "Fahrenheit (°F)" },
-                                ] as const
-                            ).map((opt) => (
-                                <button
-                                    key={opt.value}
-                                    type="button"
-                                    onClick={async () => {
-                                        await setTemperatureUnit(opt.value);
-                                        notifySaved();
-                                    }}
-                                    className={`px-3 py-1.5 text-xs font-semibold rounded-xs transition-colors ${
-                                        temperatureUnit === opt.value
-                                            ? "bg-neutral-900 text-white dark:bg-white dark:text-black shadow-xs"
-                                            : "text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white"
-                                    }`}
-                                >
-                                    {opt.label}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            value={temperatureUnit}
+                            onChange={async (val) => {
+                                await setTemperatureUnit(val);
+                                notifySaved();
+                            }}
+                            options={[
+                                { value: "c", label: "Celsius (°C)" },
+                                { value: "f", label: "Fahrenheit (°F)" },
+                            ]}
+                            ariaLabel="Temperature units"
+                        />
                     </div>
                 </div>
             </div>

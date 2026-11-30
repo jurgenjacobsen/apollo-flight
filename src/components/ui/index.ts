@@ -10,3 +10,4 @@ export * from "./ErrorBoundary";
 export * from "./Checkbox";
 export * from "./Button";
 export * from "./Switch";
+export * from "./SegmentedControl";
