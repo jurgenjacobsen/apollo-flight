@@ -8,7 +8,6 @@ import {
     CheckCircle2,
     Info,
     Archive,
-    Tablet,
     BookOpen,
     Mic,
     Ruler,
@@ -22,7 +21,6 @@ import { GeneralUnitsTab } from "./settings/GeneralUnitsTab";
 import { MeasurementUnitsTab } from "./settings/MeasurementUnitsTab";
 import { RecordingRulesTab } from "./settings/RecordingRulesTab";
 import { DispatchNavdataTab } from "./settings/DispatchNavdataTab";
-import { EfbCompanionTab } from "./settings/EfbCompanionTab";
 import { DocumentationTab } from "./settings/DocumentationTab";
 import { ChecklistsSettingsTab } from "./settings/ChecklistsSettingsTab";
 import { BackupExportTab } from "./settings/BackupExportTab";
@@ -62,13 +60,6 @@ const SETTINGS_SECTIONS = [
         shortLabel: "Datasets & Airports",
         description: "Global airport cache, runway databases, and OurAirports sync",
         icon: Database,
-    },
-    {
-        id: "settings-efb",
-        label: "EFB Companion & Remote Cockpit",
-        shortLabel: "EFB Companion",
-        description: "Local web server, port configuration, and mobile QR pairing",
-        icon: Tablet,
     },
     {
         id: "settings-documentation",
@@ -239,10 +230,6 @@ export const SettingsView: React.FC = () => {
 
                         {activeSection === "settings-database" && (
                             <DispatchNavdataTab notifySaved={notifySaved} />
-                        )}
-
-                        {activeSection === "settings-efb" && (
-                            <EfbCompanionTab notifySaved={notifySaved} />
                         )}
 
                         {activeSection === "settings-documentation" && (

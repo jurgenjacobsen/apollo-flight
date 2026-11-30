@@ -66,7 +66,7 @@ export const MeasurementUnitsTab: React.FC<MeasurementUnitsTabProps> = ({
                             Atmospheric Visibility Units
                         </h3>
                         <p className="text-xs text-neutral-500 dark:text-geist-muted leading-relaxed">
-                            Choose whether atmospheric visibility across telemetry displays, debrief charts, and EFB is shown in Statute Miles or Meters / Kilometers.
+                            Choose whether atmospheric visibility across telemetry displays and debrief charts is shown in Statute Miles or Meters / Kilometers.
                         </p>
                     </div>
 

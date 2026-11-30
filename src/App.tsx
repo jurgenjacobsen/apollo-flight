@@ -18,9 +18,6 @@ import { DocumentationView } from "./components/views/DocumentationView";
 import { ChecklistsView } from "./components/views/ChecklistsView";
 import { FeedbackView } from "./components/views/FeedbackView";
 import { RecycleBinView } from "./components/views/RecycleBinView";
-import { EfbCompanionApp } from "./components/efb/EfbCompanionApp";
-import { isEfbMode } from "./services/efbService";
-import { useEfbStore } from "./store/efbStore";
 import { ImportModal } from "./components/modals/ImportModal";
 import { OnboardingModal } from "./components/modals/OnboardingModal";
 import { SystemErrorModal } from "./components/modals/SystemErrorModal";
@@ -129,25 +126,6 @@ export const App: React.FC = () => {
             );
         };
     }, []);
-
-    const currentGeneratedRoute = useFlightStore((s) => s.currentGeneratedRoute);
-    const { autoStartEfb, serverMode, startServer, syncRoute } = useEfbStore();
-
-    useEffect(() => {
-        if (!isEfbMode() && (autoStartEfb || serverMode === "auto")) {
-            startServer();
-        }
-    }, [autoStartEfb, serverMode, startServer]);
-
-    useEffect(() => {
-        if (!isEfbMode()) {
-            syncRoute(currentGeneratedRoute);
-        }
-    }, [currentGeneratedRoute, syncRoute]);
-
-    if (isEfbMode()) {
-        return <EfbCompanionApp />;
-    }
 
     if (typeof window !== "undefined" && window.location.search.includes("overlay=touchdown")) {
         return <TouchdownOverlayWindow />;

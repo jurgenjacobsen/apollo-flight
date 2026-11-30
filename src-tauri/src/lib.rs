@@ -1,6 +1,5 @@
 pub mod db;
 pub mod fsuipc;
-pub mod efb;
 pub mod navigraph_auth;
 pub mod navigraph_airac;
 pub mod navigraph_procedures;
@@ -322,10 +321,6 @@ pub fn run() {
             commands::update_route_status,
             commands::delete_saved_route,
             commands::recompute_visited_destinations,
-            commands::get_efb_status,
-            commands::start_efb,
-            commands::stop_efb,
-            commands::set_efb_route,
             commands::get_documentation_files,
             commands::save_document_metadata,
             commands::record_document_opened,

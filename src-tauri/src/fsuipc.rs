@@ -464,8 +464,6 @@ pub fn start_telemetry_provider_loop<P: FlightDataProvider + 'static>(
             while is_running.load(Ordering::SeqCst) && provider.is_connected() {
                 match provider.poll_telemetry() {
                     Ok(packet) => {
-                        crate::efb::update_telemetry(&packet);
-
                         let is_minimized = app
                             .get_webview_window("main")
                             .and_then(|w| w.is_minimized().ok())
@@ -498,7 +496,6 @@ pub fn start_telemetry_provider_loop<P: FlightDataProvider + 'static>(
                 ..Default::default()
             };
             let _ = app.emit("fsuipc-telemetry", &disconnected_packet);
-            crate::efb::update_telemetry(&disconnected_packet);
             log::info!("Telemetry connection lost, waiting to reconnect...");
         }
 

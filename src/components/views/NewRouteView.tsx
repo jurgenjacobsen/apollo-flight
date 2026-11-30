@@ -77,7 +77,6 @@ import {
     fetchLatestSimBriefOFP,
     normalizeSimBriefToRoute,
 } from "../../services/simbriefService";
-import { syncRouteToEfb } from "../../services/efbService";
 import {
     getAiracStatus,
     getAirportProcedures,
@@ -203,7 +202,6 @@ export const NewRouteView: React.FC = () => {
             if (usernameOverride !== undefined && usernameOverride.trim()) {
                 await setSimbriefUsername(usernameOverride.trim());
             }
-            await syncRouteToEfb(generated);
             setIsSimbriefModalOpen(false);
             setDraftSavedNotice(false);
         } catch (err: any) {
@@ -655,7 +653,6 @@ export const NewRouteView: React.FC = () => {
             };
             setRoute(updatedRoute);
             setCurrentGeneratedRoute(updatedRoute);
-            await syncRouteToEfb(updatedRoute);
         } catch (err: any) {
             console.error("Airway routing failed:", err);
             setGenerationError(
@@ -707,7 +704,6 @@ export const NewRouteView: React.FC = () => {
             };
             setRoute(updatedRoute);
             setCurrentGeneratedRoute(updatedRoute);
-            await syncRouteToEfb(updatedRoute);
         } catch (err: any) {
             console.error("Airway auto-routing failed:", err);
             setGenerationError(

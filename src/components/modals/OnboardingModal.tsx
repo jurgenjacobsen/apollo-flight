@@ -1,11 +1,9 @@
 import React, { useState } from "react";
 import { useFlightStore } from "../../store/flightStore";
-import { useEfbStore } from "../../store/efbStore";
 import {
     Activity,
     Scale,
     Database,
-    Tablet,
     CheckCircle2,
     AlertCircle,
     ArrowRight,
@@ -21,7 +19,6 @@ import {
     FileText,
     Mic,
 } from "lucide-react";
-import { QrCodeView } from "../ui/QrCodeView";
 import type {
     WeightUnit,
     LengthUnit,
@@ -40,7 +37,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     onClose,
 }) => {
     const [currentStep, setCurrentStep] = useState<number>(1);
-    const totalSteps = 6;
+    const totalSteps = 5;
 
     const currentTelemetry = useFlightStore((s) => s.currentTelemetry);
     const airportsCount = useFlightStore((s) => s.airportsCount);
@@ -59,9 +56,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     const setTemperatureUnit = useFlightStore((s) => s.setTemperatureUnit);
     const completeOnboarding = useFlightStore((s) => s.completeOnboarding);
 
-    const { status: efbStatus, startServer } = useEfbStore();
-    const [isStartingServer, setIsStartingServer] = useState(false);
-
     if (!isOpen) return null;
 
     const handleFinish = async () => {
@@ -73,8 +67,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         await completeOnboarding();
         onClose();
     };
-
-    const efbUrl = efbStatus?.url || `http://127.0.0.1:${efbStatus?.port || 8080}`;
 
     return (
         <div
@@ -120,7 +112,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             { num: 3, label: "Aerodromes", icon: Database },
                             { num: 4, label: "Routes", icon: Route },
                             { num: 5, label: "Checklists & Docs", icon: ListChecks },
-                            { num: 6, label: "EFB Companion", icon: Tablet },
                         ].map((s) => {
                             const Icon = s.icon;
                             const isActive = currentStep === s.num;
@@ -449,7 +440,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     <ul className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1.5 leading-relaxed">
                                         <li>• Filter dispatches by All, Favorites, Drafts, or Flown and edit individual sectors anytime.</li>
                                         <li>• Dispatch a saved route in one click when your aircraft is within 25 NM of the origin.</li>
-                                        <li>• Syncs active flight plan legs directly to the EFB Companion.</li>
                                     </ul>
                                 </div>
                             </div>
@@ -504,71 +494,6 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         </div>
                     )}
 
-                    {/* STEP 6: EFB Companion Pairing */}
-                    {currentStep === 6 && (
-                        <div className="space-y-4 animate-in fade-in duration-200">
-                            <div>
-                                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white tracking-tight">
-                                    EFB Companion Cockpit (iPad / Tablet)
-                                </h3>
-                                <p className="text-xs text-neutral-500 dark:text-geist-muted mt-1">
-                                    Open your live moving map and flight instruments on a tablet, phone, or second screen without installing an app.
-                                </p>
-                            </div>
-
-                            <div className="p-4 rounded-sm border border-neutral-200 dark:border-geist-hairline bg-neutral-50/50 dark:bg-geist-card/50 flex flex-col sm:flex-row items-center gap-4">
-                                <div>
-                                    <QrCodeView value={efbUrl} size={110} />
-                                </div>
-                                <div className="space-y-2 text-center sm:text-left flex-1">
-                                    <div className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
-                                        Scan with Tablet Camera or Open:
-                                    </div>
-                                    <a
-                                        href={efbUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-xs font-mono font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center justify-center sm:justify-start gap-1"
-                                    >
-                                        <span>{efbUrl}</span>
-                                        <ExternalLink className="w-3 h-3" />
-                                    </a>
-                                    <div className="flex items-center justify-center sm:justify-start gap-2 pt-1">
-                                        <button
-                                            type="button"
-                                            onClick={async () => {
-                                                if (!efbStatus?.isRunning) {
-                                                    setIsStartingServer(true);
-                                                    try {
-                                                        await startServer();
-                                                    } finally {
-                                                        setIsStartingServer(false);
-                                                    }
-                                                }
-                                            }}
-                                            disabled={efbStatus?.isRunning || isStartingServer}
-                                            className={`px-3 py-1.5 rounded-xs text-xs font-medium border transition-colors ${
-                                                efbStatus?.isRunning
-                                                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
-                                                    : "bg-white dark:bg-geist-card text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-geist-hairline hover:bg-neutral-100 dark:hover:bg-geist-cardHover"
-                                            }`}
-                                        >
-                                            {efbStatus?.isRunning
-                                                ? "Server Active"
-                                                : isStartingServer
-                                                ? "Starting..."
-                                                : "Start EFB Server"}
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="text-xs text-neutral-500 dark:text-geist-muted space-y-1">
-                                <p>• Tablet and PC must be on the same local Wi-Fi network.</p>
-                                <p>• Real-time updates stream via lightweight local WebSockets.</p>
-                            </div>
-                        </div>
-                    )}
                 </div>
 
                 {/* Footer Controls */}
