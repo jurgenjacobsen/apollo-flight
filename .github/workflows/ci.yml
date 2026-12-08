@@ -45,12 +45,19 @@ jobs:
       - name: TypeScript typecheck
         run: pnpm run typecheck
 
+      - name: Lint frontend
+        run: pnpm run lint
+
       - name: Run frontend test suite
         run: pnpm test
 
   backend:
-    name: Backend (Rust Check, Test & Clippy)
-    runs-on: windows-2022
+    name: Backend (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-2022, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.platform }}
     defaults:
       run:
         working-directory: src-tauri
@@ -63,7 +70,20 @@ jobs:
         shell: bash
 
       - name: Setup MSVC developer environment
+        if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev
 
       - name: Cache Rust dependencies
         uses: swatinem/rust-cache@v2
