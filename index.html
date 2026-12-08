@@ -9,6 +9,57 @@
     <meta name="description" content="Modern flight tracking, telemetry analysis, and IFR companion for Microsoft Flight Simulator." />
     <meta name="author" content="Jürgen Jacobsen" />
     <title>Apollo Flight</title>
+    <style>
+      #app-boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #fafafa;
+        color: #171717;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        transition: opacity 220ms ease;
+      }
+      html.dark #app-boot-splash {
+        background: #0a0d14;
+        color: #f1f5f9;
+      }
+      #app-boot-splash.is-hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .apollo-boot-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .apollo-boot-logo {
+        width: 34px;
+        height: 34px;
+      }
+      .apollo-boot-title {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .apollo-boot-spinner {
+        width: 24px;
+        height: 24px;
+        border-radius: 9999px;
+        border: 2.5px solid rgba(120, 130, 150, 0.25);
+        border-top-color: #3b82f6;
+        animation: apollo-spin 0.75s linear infinite;
+      }
+      @keyframes apollo-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
     <script>
       (function() {
         try {
@@ -29,6 +80,19 @@
     </script>
   </head>
   <body class="bg-[#0a0d14] text-slate-100 antialiased overflow-hidden select-none">
+    <div id="app-boot-splash" aria-label="Loading Apollo Flight">
+      <div class="apollo-boot-brand">
+        <img src="/Icon.svg" alt="" class="apollo-boot-logo" />
+        <span class="apollo-boot-title">Apollo Flight</span>
+      </div>
+      <div class="apollo-boot-spinner" role="status"></div>
+    </div>
+    <script>
+      if (window.location.search && window.location.search.includes('overlay=touchdown')) {
+        var splash = document.getElementById('app-boot-splash');
+        if (splash) splash.remove();
+      }
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
