@@ -1,5 +1,7 @@
 import React, { useEffect } from "react";
 import { useFlightStore } from "../../store/flightStore";
+import { flushTelemetryBuffer } from "../../store/slices/telemetryBuffer";
+import { safeInvoke } from "../../utils/ipc";
 
 export const SimBridge: React.FC = () => {
     const updateTelemetry = useFlightStore((s) => s.updateTelemetry);
@@ -52,6 +54,75 @@ export const SimBridge: React.FC = () => {
         }
         syncTraySetting();
     }, [closeToTray]);
+
+    // Flush buffered telemetry when the window is closing or hiding to tray
+    useEffect(() => {
+        let cancelled = false;
+        let unlistenClose: (() => void) | undefined;
+
+        const handleBeforeUnload = () => {
+            void flushTelemetryBuffer();
+        };
+        window.addEventListener("beforeunload", handleBeforeUnload);
+
+        async function setupCloseFlush() {
+            if (
+                typeof window === "undefined" ||
+                !("__TAURI_INTERNALS__" in window || "__TAURI__" in window)
+            ) {
+                return;
+            }
+            try {
+                const { getCurrentWindow } = await import("@tauri-apps/api/window");
+                if (cancelled) return;
+                const appWindow = getCurrentWindow();
+                let isClosing = false;
+                const uClose = await appWindow.onCloseRequested(async (event) => {
+                    if (isClosing) return;
+                    const state = useFlightStore.getState();
+                    if (state.closeToTray) {
+                        await flushTelemetryBuffer();
+                        return;
+                    }
+                    isClosing = true;
+                    event.preventDefault();
+                    try {
+                        if (state.activeFlight) {
+                            const {
+                                telemetryPoints: _pts,
+                                touchdowns: _tds,
+                                ...dbRecord
+                            } = state.activeFlight;
+                            await safeInvoke("save_flight", { flight: dbRecord });
+                        }
+                        await flushTelemetryBuffer();
+                    } catch (err) {
+                        console.warn(
+                            "[SimBridge] Failed to flush telemetry on close:",
+                            err,
+                        );
+                    } finally {
+                        await appWindow.destroy();
+                    }
+                });
+                if (cancelled) {
+                    uClose();
+                    return;
+                }
+                unlistenClose = uClose;
+            } catch (err) {
+                console.warn("[SimBridge] Failed to register close flush:", err);
+            }
+        }
+
+        setupCloseFlush();
+
+        return () => {
+            cancelled = true;
+            window.removeEventListener("beforeunload", handleBeforeUnload);
+            if (unlistenClose) unlistenClose();
+        };
+    }, []);
 
     // Track previous sim connected state to alert user when active flight telemetry drops
     const wasConnectedRef = React.useRef(false);

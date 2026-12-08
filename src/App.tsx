@@ -33,6 +33,7 @@ export const App: React.FC = () => {
     const activeView = useFlightStore((s) => s.activeView);
     const showOnboarding = useFlightStore((s) => s.showOnboarding);
     const setShowOnboarding = useFlightStore((s) => s.setShowOnboarding);
+    const dbInitialized = useFlightStore((s) => s.dbInitialized);
 
     const [isImportModalOpen, setIsImportModalOpen] = React.useState(false);
     const [droppedBundle, setDroppedBundle] =
@@ -76,6 +77,17 @@ export const App: React.FC = () => {
             window.removeEventListener("drop", handleDrop);
         };
     }, []);
+
+    useEffect(() => {
+        if (!dbInitialized || typeof document === "undefined") return;
+        const splash = document.getElementById("app-boot-splash");
+        if (!splash) return;
+        splash.classList.add("is-hidden");
+        const timer = window.setTimeout(() => {
+            splash.remove();
+        }, 240);
+        return () => window.clearTimeout(timer);
+    }, [dbInitialized]);
 
     // Keep <html> dark class strictly in sync with theme state across all sessions and restarts
     useEffect(() => {

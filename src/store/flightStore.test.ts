@@ -5,6 +5,7 @@ import {
   flushTelemetryBuffer,
   resetTelemetryBuffer,
   getTelemetryBufferLength,
+  registerPendingFlightSave,
 } from './slices/telemetryBuffer';
 
 describe('flightStore flight state machine', () => {
@@ -282,5 +283,47 @@ describe('telemetryBuffer batching', () => {
     await flushTelemetryBuffer(failingInvoker);
 
     expect(getTelemetryBufferLength()).toBe(1);
+  });
+
+  it('waits for pending save_flight before flushing telemetry batch', async () => {
+    const events: string[] = [];
+    let resolveSave!: () => void;
+    const savePromise = new Promise<void>((resolve) => {
+      resolveSave = () => {
+        events.push('save_flight_resolved');
+        resolve();
+      };
+    });
+
+    registerPendingFlightSave('race-flight-1', savePromise);
+
+    const mockInvoker = vi.fn(async () => {
+      events.push('save_telemetry_batch_invoked');
+    });
+
+    await pushTelemetryPoint(
+      {
+        flightId: 'race-flight-1',
+        timestamp: '2026-11-25T10:00:00Z',
+        latitude: 51.47,
+        longitude: -0.45,
+        altitudeMsl: 1000,
+        indicatedAirspeed: 100,
+        groundSpeed: 100,
+        heading: 90,
+        isOnGround: false,
+      },
+      mockInvoker,
+    );
+
+    const flushPromise = flushTelemetryBuffer(mockInvoker);
+    await Promise.resolve();
+    expect(mockInvoker).not.toHaveBeenCalled();
+
+    resolveSave();
+    await flushPromise;
+
+    expect(events).toEqual(['save_flight_resolved', 'save_telemetry_batch_invoked']);
+    expect(mockInvoker).toHaveBeenCalledTimes(1);
   });
 });

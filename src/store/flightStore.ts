@@ -93,6 +93,7 @@ import {
 import {
     pushTelemetryPoint,
     flushTelemetryBuffer,
+    registerPendingFlightSave,
 } from "./slices/telemetryBuffer";
 import { createChecklistSlice } from "./slices/checklistSlice";
 import { createRouteSlice, hydrateSavedRoute } from "./slices/routeSlice";
@@ -2197,12 +2198,13 @@ export const useFlightStore = create<FlightState>()(
                     }
                     await get().fetchSavedRoutes();
                     await get().purgeExpiredRecycleBinItems();
-                    set({ dbInitialized: true });
                 } catch (err) {
                     console.warn(
                         "[flightStore] Could not load from SQLite backend, using local store:",
                         err,
                     );
+                } finally {
+                    set({ dbInitialized: true });
                 }
             },
 
@@ -2826,7 +2828,10 @@ export const useFlightStore = create<FlightState>()(
                             telemetryPoints: [initialPoint],
                         };
 
-                        safeInvoke("save_flight", { flight: newFlight });
+                        const savePromise = safeInvoke("save_flight", {
+                            flight: newFlight,
+                        });
+                        registerPendingFlightSave(newFlight.id, savePromise);
                         pushTelemetryPoint(initialPoint);
                         stoppedSinceTimestamp = null;
 
@@ -3557,7 +3562,10 @@ export const useFlightStore = create<FlightState>()(
                     touchdowns: [],
                     telemetryPoints: [],
                 };
-                safeInvoke("save_flight", { flight: newFlight });
+                const savePromise = safeInvoke("save_flight", {
+                    flight: newFlight,
+                });
+                registerPendingFlightSave(newFlight.id, savePromise);
                 stoppedSinceTimestamp = null;
                 isTurnaroundStay = false;
                 set({
